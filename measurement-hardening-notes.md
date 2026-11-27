@@ -3137,3 +3137,25 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 - **対策案（Daiyaに委ねる・コード無変更）**：(a)現状維持が正着＝第三者名寄せに依存しない一人称計測は配達機構が何であれ免疫＝追加実装不要。(b)第112回の急所条件(4)「サイト越え名寄せ(第三者)に依存しない＝一人称ID固定」を**常時監視前提に格上げ**＝「突合率の面別/流入元別 急減検知器」を構成変更レビューの常設番犬に。(c)店主がCDP/メール名寄せを導入済みなら、Lokuの一人称計測を“動かない基準線”として並置し、遠隔遮断による突合急減を“実需変化”と誤読させない。
 - **検証方法**：第112回 検証(1)(2)を踏襲＋**検知器の常時運転化**（遠隔更新ゆえ定点の間隔を詰める）。遮断ドメインの確定リストは取得不能のため検証対象から外す。
 - **優先度**：**実装は不要（born免疫）／(b)の常時監視化は中（遠隔更新で切断トリガーが予測不能＝番犬の“頻度”が効く）**。第112回（P5/P3/P9への追加観点）の検証状態更新・新種P番号なし（45〜119継続）・目付第119回巡回からの還流・コード無変更。
+
+## 追加観点（2026-11-27・目付第120回巡回からの還流）＝ビート1「計測精度の敵（離脱時送信の信頼性）」＝P0／第104回「離脱hook天井」／第106回「現物インベントリ」ノートの<脅威環境の状態更新>＝WebKitが「`pagehide` で撃ったビーコンがページ閉鎖＝プロセス終了で失われる」不具合を Safari Technology Preview 257 で修正（S一次・ただし shipping/iOS 未到達）（新種P番号なし・コード無変更）
+
+**前提（反sprawl）**：本件は**新規P番号を起こさない**＝第44回P28以来の新種なし継続（45〜120）。**新機構の追加ではなく、P0（離脱時フラッシュ）・第104回「iOS離脱hook天井＝`visibilitychange`(hidden)+`pagehide` の二段」（本ファイル 2775〜2795行付近）・第106回「現物インベントリ＝全シグナルが離脱flush1発に相乗り」（2828〜2844行付近）ノートの“脅威環境の状態更新”**。追記前にP0／第104／第106項を再読し、重複でなく「既存種が守る穴の一つが upstream で塞がれ始めた状態更新＋到達(reach)の限定」であることを確認。**コードは触っていない。** 採否・優先度・実装・QAはDaiya／メイン領分。
+
+### 【P0／第104・第106回ノートの状態更新】WebKitが `pagehide` ビーコンの“プロセス終了ロスト”を修正（STP257）＝第104/106回が指摘した「離脱送信の脆さ」の一型が upstream で塞がれ始めた／ただし STP＝実験版で shipping Safari/iOS WKWebView 未到達＝P0二段据え置きが正解のまま／Lokuは主が `visibilitychange`(hidden)＝この競合を構造的に回避する born 免疫
+
+- **現象（S一次・目付が Apple 公式リリースノートを直読）**：
+  - **Safari Technology Preview 257 リリースノート**（`developer.apple.com/documentation/safari-technology-preview-release-notes/stp-release-257`・2026-11-18・WebKit 324654@main…326096@main・201変更）の **Networking → Resolved Issues** に、**「Fixed beacons sent from `pagehide` being lost when a page is closed and its process shuts down.」**（コミット `325866@main`・Radar 191507608）を目付が直読＝確認。
+  - ＝**`pagehide` が鳴った上で、送信の受け渡しとレンダラ・プロセスの解体が競合して荷物（ビーコン）が落ちていた“撃ったのに届かない”型の不具合**を一枚塞いだ修正。二次（B→Sの入口）＝ppc.land「Apple's Safari preview stops losing analytics beacons when pages close」。
+  - （例えると：閉店間際に郵便を出した＝ポストに入れたのに、配達トラックが“店の解体”に巻き込まれて荷物ごと消えていた不具合を直した）
+- **第104/106回ノートとの接続（穴の腑分け）**：第104/106回は離脱送信の脆さを **二つの型**に腑分けしていた——(型1)**そもそも離脱イベントが鳴らない**（前面のまま強制終了＝W3C#59の残る穴）／(型2)**`pagehide` のモバイル不確実性**（MDN：`pagehide`はモバイルで不確実ゆえ `visibilitychange`(hidden) を主に）。今回のSTP257修正は、**(型2)の更に内側＝「`pagehide` が鳴った上で、プロセス終了レースで荷物が落ちる」第三の型**を塞ぐ。**(型1)＝鳴らない穴は今回の修正の射程外**（鳴る/鳴らないの軸が違う）＝依然 Loku の「主＝背景化時に撃つ」＋「P1単調増加マージ」で守る。
+- **到達(reach)の限定＝運用判断を変えない根拠**：STP＝**Safari の実験先行版（Technology Preview）**＝**shipping の Safari／iOS／主戦場のLINE内WKWebView には未到達**。iOSに降りるのは通常さらに先＝**“版動は見えたが本番未反映”**。長期宿題#8（版動待ち・19〜20回据え置き）の**実質的な前進だが、P0二段（`visibilitychange` 主＋`pagehide` フォールバック）の据え置き判断は shipping/iOS 到達まで変えない**。
+- **現物確認（当たり・born免疫）**：現物 `index.html` 461行コメント **「P0: 離脱時フラッシュ。`visibilitychange`(hidden)が主・`pagehide`がフォールバック」**どおり、**主＝背景化した瞬間（レンダラ・プロセスがまだ生きている間）に `sendBeacon`**（475行）＝今回修正された**“ページ閉鎖のプロセス終了レース”の手前で送り終えている**＝**この不具合を構造的に踏まない**。`pagehide`（476行）は“締め”のフォールバックで唯一の送信機会ではない（第106回・現物インベントリで確定済）。
+- **根拠URL（S一次・自分で直読）**：
+  - S一次: `developer.apple.com/documentation/safari-technology-preview-release-notes/stp-release-257`（Networking「Fixed beacons sent from `pagehide` being lost when a page is closed and its process shuts down.」`325866@main`・2026-11-18 直読）
+  - 二次（B→Sの入口）: ppc.land「Apple's Safari preview stops losing analytics beacons when pages close」
+  - （参照・既出一次）MDN `Navigator.sendBeacon`（`visibilitychange`主＋`pagehide`フォールバック）／web.dev bfcache（第104回）
+  - 現物: loku-tuning-plugin/index.html 461/465/469/473/475/476行
+- **対策案（Daiyaに委ねる・コード無変更）**：(a)**現状維持が正着**＝「`visibilitychange`(hidden) を主にする」設計は、まさにプロセスがまだ生きている瞬間に撃つ＝解体レースの手前＝今回の不具合を踏まない。**将来 loku-attn.js を「`pagehide` だけで送る」へ“簡素化”しないこと**（shipping/iOS 未到達ゆえ主を外すと離脱直前データが落ちる）。(b)**「版動は見えた（STP）／本番に降りた（shipping/iOS）」を分けて扱う番犬**＝修正の shipping 到達を“到達(reach)トリガー”として台帳化（P0の運用見直しの材料になるのは iOS 到達後）。
+- **検証方法（番人/メイン領分・1スタジオ目本番化時）**：**STP257の `pagehide` 修正が shipping Safari／iOS に降りたら**、離脱flushの二段E2E（同一遷移で `visibilitychange`(hidden)→`pagehide` 順次発火）を再走し、(i)値型が二重計上しない (ii)`bot_excluded` 件数が2倍にならない（W-115a）(iii)主（`visibilitychange`）を外した場合の挙動差——を確認（P7 bfcache・P12 可視復帰と同じ往復群で）。**修正の到達＝新しい答え合わせトリガー**。
+- **優先度**：**実装は不要（born免疫）／(b)の“到達トリガー台帳化”は低〜中（shipping到達まで運用は不変）**。P0／第104回・第106回ノートの脅威環境状態更新・新種P番号なし（45〜120継続）・目付第120回巡回からの還流・コード無変更。
