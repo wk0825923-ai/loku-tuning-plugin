@@ -3159,3 +3159,16 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 - **対策案（Daiyaに委ねる・コード無変更）**：(a)**現状維持が正着**＝「`visibilitychange`(hidden) を主にする」設計は、まさにプロセスがまだ生きている瞬間に撃つ＝解体レースの手前＝今回の不具合を踏まない。**将来 loku-attn.js を「`pagehide` だけで送る」へ“簡素化”しないこと**（shipping/iOS 未到達ゆえ主を外すと離脱直前データが落ちる）。(b)**「版動は見えた（STP）／本番に降りた（shipping/iOS）」を分けて扱う番犬**＝修正の shipping 到達を“到達(reach)トリガー”として台帳化（P0の運用見直しの材料になるのは iOS 到達後）。
 - **検証方法（番人/メイン領分・1スタジオ目本番化時）**：**STP257の `pagehide` 修正が shipping Safari／iOS に降りたら**、離脱flushの二段E2E（同一遷移で `visibilitychange`(hidden)→`pagehide` 順次発火）を再走し、(i)値型が二重計上しない (ii)`bot_excluded` 件数が2倍にならない（W-115a）(iii)主（`visibilitychange`）を外した場合の挙動差——を確認（P7 bfcache・P12 可視復帰と同じ往復群で）。**修正の到達＝新しい答え合わせトリガー**。
 - **優先度**：**実装は不要（born免疫）／(b)の“到達トリガー台帳化”は低〜中（shipping到達まで運用は不変）**。P0／第104回・第106回ノートの脅威環境状態更新・新種P番号なし（45〜120継続）・目付第120回巡回からの還流・コード無変更。
+
+## 追加観点（2026-11-28・目付第121回巡回からの還流）＝ビート1「計測精度の敵（AIエージェント代理閲覧）」＝モバイル版 agentic browser（Perplexity Comet iOS/Android）出荷の答え合わせ＝昇格トリガー「操縦口がLINE内WebViewへ降りる」は依然未達（クラウド/仮想ブラウザ実行・単独アプリ）＝第88回 agentic 観点の脅威環境状態更新・新種P番号なし（コード無変更）
+
+- **答え合わせ対象**：第88回還流で登録した**昇格トリガー＝「agentic-browser 操縦口が LINE内WebView／モバイルSafari へ降りること」**（当ノート上段「優先度=低」ブロック末尾）。前回（第120回）下段で「bot/AIエージェント・トラフィックが human 超との報＋agentic browsing」を芽として観測＝今回その芽を答え合わせ。
+- **今回の観測（B・二次報道／当環境 macstories.net は DNS遮断=ENOTFOUND で一次未達）**：**Perplexity Comet が iOS／Android へ出荷**＝モバイル版 agentic browser が主戦場の“端末”に到達。ただし —
+  - (i) Comet は**独立したブラウザアプリ**（＝LINEやSafari等、他アプリの“中”を操縦するのではなく、自分のアプリ内で閲覧・操作する）。
+  - (ii) エージェント処理の実体は**「仮想クラウドブラウザ（virtual cloud browser）」＝サーバー側で実行**（複数二次報が一致）。
+- **判定＝昇格トリガー“未達”**：モバイルに agentic browser は来たが、(1) 単独アプリで**主戦場（LINE内WKWebView）の内側を操縦しない**、(2) 操縦の実体が**デバイス外（クラウド）**＝端末のLINE WebView に MCP/automation 口が降りたわけではない。→ **第88回観点の「優先度=低（前方ガードの明文化どまり）」を維持。** 現行二段構え（UA入口 `BOT_UA_RE` app.mjs 19／挙動後段 `suspect_bot`／4ゲート `tick()` index.html 342）は変更不要のまま。
+- **脅威環境の状態更新（還流type-c＝第120回で定義した3型のc「脅威環境の変化の反映」）**：reach を精密化＝**「モバイル agentic browser は 2026-11 時点で出荷済み＝到達距離は縮んだが、“クラウド実行×単独アプリ”という構造ゆえ主戦場 WebView へは未浸透」**。次の昇格トリガーを具体化＝**(A)** LINE内WebView に agentic 操縦口（MCP/automation）が載る、**(B)** Comet 等がクラウドでなく**端末WebViewでのオンデバイス操縦**へ切替――このいずれかで初めて `suspect_bot` に“操縦痕跡”signal（WebDriver/automation系フラグ・無カーソル移動・人間離れした入力タイミング）を足す実装検討へ昇格。
+- **なぜ構造的に未浸透か（起源#121が根拠供給）**：**iOS のサンドボックス／WKWebView 隔離／App Store 規約がアプリ間自動化を禁じ、操縦をデバイス外（クラウド）へ押し出す**＝主戦場（LINE内WKWebView）はこの構造で agentic 操縦の侵入から**構造的に遮蔽**＝born免疫の土台（“どのイベントに賭けるか”でなく“そもそも他アプリの中を操縦できない床”）。
+- **現物不変**：素UA偽装の agentic は第4層挙動（`suspect_bot`）で捕まえる二段構えのまま／`friend_id`（LINE友だち追加＝本人の行為）という確定的識別があるゆえ、人に見えるエージェントが混ざっても**“本人の行為”を伴わない限り実名導線に乗らない**＝因果の芯は守られる（P9/P13 裏書き）。
+- **根拠URL（B・一次未達）**：Perplexity Comet iOS/Android 出荷報（eweek.com「Comet Hits iOS」/「Comet on Android」・macstories.net「first agentic browser for iOS」＝当環境DNS遮断で一次未達）／第88回既存根拠（WebKit MCP support・9to5mac 2026-09-17）。
+- **位置づけ**：第88回 agentic 観点の**昇格トリガー答え合わせ＝未達確認＝脅威環境状態更新のみ**（新機構でなく、守る脅威の“到達距離”の更新と次トリガーの具体化）。**新種P番号なし（45〜121継続）・目付第121回巡回からの還流・コード無変更。**
