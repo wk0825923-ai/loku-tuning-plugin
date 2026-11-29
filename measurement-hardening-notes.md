@@ -3172,3 +3172,19 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 - **現物不変**：素UA偽装の agentic は第4層挙動（`suspect_bot`）で捕まえる二段構えのまま／`friend_id`（LINE友だち追加＝本人の行為）という確定的識別があるゆえ、人に見えるエージェントが混ざっても**“本人の行為”を伴わない限り実名導線に乗らない**＝因果の芯は守られる（P9/P13 裏書き）。
 - **根拠URL（B・一次未達）**：Perplexity Comet iOS/Android 出荷報（eweek.com「Comet Hits iOS」/「Comet on Android」・macstories.net「first agentic browser for iOS」＝当環境DNS遮断で一次未達）／第88回既存根拠（WebKit MCP support・9to5mac 2026-09-17）。
 - **位置づけ**：第88回 agentic 観点の**昇格トリガー答え合わせ＝未達確認＝脅威環境状態更新のみ**（新機構でなく、守る脅威の“到達距離”の更新と次トリガーの具体化）。**新種P番号なし（45〜121継続）・目付第121回巡回からの還流・コード無変更。**
+
+## 追加観点（2026-11-29・目付第122回巡回からの還流）＝ビート1「計測精度の敵（プライバシー機能による計測値の汚染＝AFPノイズ注入）」＝P3補遺／P3補遺拡張（AFP）の<検証項目の確定（type-b）＋脅威環境の状態更新（type-c）>＝宿題W-110b「AFPノイズ注入が非fingerprint APIに及ぶか」をSafari 27.3β一次で前進・新種P番号なし（コード無変更）
+
+- **答え合わせ対象**：watchlist **W-110b**＝「Safari の AFP『ノイズ注入』が**非fingerprint API にも及ぶか**／ノイズ対象APIの確定範囲は（<code>canvas/screen</code>等）＝<code>scrollY</code>/<code>visibilityState</code>/<code>hasFocus</code> が対象外だと明文で裏づけたい」。前回まで「“fingerprint系APIに限る”の一般理解に依存」の未確定facet。
+- **今回の一次（S・自分で直読）**：Apple公式 **Safari 27.3 release notes**（developer.apple.com・Released November 16, 2026・27.3 beta build 20626.1.17）の **Web API → Resolved Issues** に次の一文：**「Fixed randomized `navigator.hardwareConcurrency` values in known fingerprinting scripts, which now alternate between 4 and 8. (190053521)」**。
+  - 読み取れる確定2点：**(あ) AFPノイズの“狙い”は“端末の個性”を測るAPI**（具体名 `hardwareConcurrency`＝CPUコア数・P3補遺で既出のcanvas/画面/audio と同群）。**(い) 適用は“known fingerprinting scripts（認定したフィンガープリント・スクリプト）の<u>中で</u>”＝スクリプト単位**（全スクリプト一律の挙動ではない）。
+  - ＝W-110bの核「ノイズは誰を・どのAPIを狙うか」が**per-スクリプト認定＋端末個性API狙い**で清潔一次に前進。
+- **現物grep（A・自分で確認 2026-11-29）＝Loku計測はノイズ対象APIを1つも読まない（P3補遺の一線「端末個性を識別に流用しない」の遵守を実査で裏づけ）**：
+  - `handoff-demo/dashboard/loku-attn.js`（本番・350行）＋`index.html`（デモ・インライン）を grep＝**`hardwareConcurrency`／`deviceMemory`／`screen.*`／`canvas`／`getContext`／`WebGL`／`AudioContext`＝全て0件**。
+  - 読む `navigator.*`＝**`sendBeacon`（送信）と `userAgent`（loku-attn.js 247行＝`/Mobi|Android/` で mobile/desktop の1ビット判定のみ＝エントロピー収集ではない・UAはAFPノイズ対象でもない）**だけ。他は**挙動/レイアウト信号**（`visibilityState`/`visibilitychange`/`pagehide`/スクロール/可視率）。
+  - ＝**二重免疫**：(1) 第一者・同一オリジンで端末個性を集めない＝AFPに「fingerprinting script」と**認定されにくい**。(2) 仮に認定されても**ノイズが掛かるAPIを<u>そもそも読んでいない</u>**＝汚れる計測値が無い。
+- **残課題の精密化（type-c・P3補遺拡張の監視継続）**：P3補遺拡張（第33回既出）＝「**AFP認定スクリプトは `document.referrer` と URLクエリの読み取りを失う**」。loku-attn.js は **318行で `document.referrer`・`q`/`utm_*`（`window.location.search`）を読む**＝**万一“認定”されれば起源/流入の読取が消え entry_source/medium/campaign・referrer が壊れる**。第一者・同一オリジン・端末個性0 ゆえ認定は構造的に起きにくい、が“絶対に起きない”ではない＝**「認定されない前提」の監視を常設**（認定時の縮退E2E＝番人領分・P3補遺拡張の検証の継続）。
+- **W-110bの到達限界（honest）**：27.3βの文面は**ノイズ対象APIの“完全な列挙リスト”は示さない**（`hardwareConcurrency` 1例＋スコープまで）。「`scrollY`/`visibilityState`/`hasFocus` が明示的に対象外」を**一語一句で裏づく一次**は webkit.org 本体（当環境DNS遮断）か完全なAFP仕様が要る＝**W-110bは“前進”であって“完全な白”ではない**（白化は webkit.org 許可が宿題）。
+- **根拠URL**：Safari 27.3 release notes（S一次・直読）https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes （Web API Resolved Issues「`navigator.hardwareConcurrency` … alternate between 4 and 8 (190053521)」）／背景（既出）: 本ノート P3補遺（Safari 26 AFP 既定ON・canvas/画面/CPUコア数/audioノイズ＋非対話ストレージ24h床）・P3補遺拡張（AFP認定で referrer/URLクエリ喪失）・起源#32（Brave フィンガープリント・ランダム化）／現物（A・grep 2026-11-29）: loku-tuning-plugin/handoff-demo/dashboard/loku-attn.js（`hardwareConcurrency`等0件・`userAgent`247・`referrer`318・`sendBeacon`326/328）・index.html（`navigator.sendBeacon`のみ）。
+- **検証方法（メイン/番人領分・コード無変更）**：①実機 Safari（iOS/macOS・AFP既定ON）で loku-attn.js が「fingerprinting script」認定されないこと（＝`document.referrer`・URLクエリが読めること）の確認 ②仮に認定された場合の縮退（referrer/query喪失）で entry起源/流入が壊れないかの負のテスト（P3補遺拡張検証の継続）③`active_sec`・箱視線・再訪判定がノイズ注入環境で不変（端末個性非依存の追認）。
+- **位置づけ**：P3補遺/P3補遺拡張（AFP）の**検証項目の確定（type-b＝W-110bの一次前進）＋脅威環境の状態更新（type-c）**＝新機構でなく既存ノートの状態更新。**新種P番号なし（45〜122継続）・目付第122回巡回からの還流・コード無変更。**（追記前に P3補遺・P3補遺拡張を再読＝重複確認済。）
