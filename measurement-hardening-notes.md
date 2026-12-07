@@ -3141,3 +3141,34 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 - **⚠️番人（qa-auditor）へ申し送り**：上の検証①＝**店主LPに SW/A2HS/download/theme-color 依存の導線が無いか**の実機確認を境界テストへ。特に「素のSafariでは動くが主戦場LINE内で黙って無効」という**環境差バグは開発環境で再現しない**ゆえ、実機（LINE内WKWebブラウザ）での負のテストが要。
 - **⚠️物見（intel-scout）へ申し送り**：業界潮流＝**「計測のための強力なWeb機能（Service Worker/Background Sync等）は“本物のブラウザ”にだけ渡され、アプリ内ブラウザ（主戦場）には意図的に渡されない」**＝主戦場は構造的に“機能の薄い”Web実行環境＝計測は常に最小公倍数の能力集合を下限に設計する、という第52回以来の天井が**プラットフォーム提供元（LINE）自身の公式ドキュメントで裏取りされた**（第104=freeze/resume不在・第68=離脱合図取りこぼし・第52=Background Sync不在と同族）。
 - **位置づけ（テーマ＝ビート1「主戦場Web実行環境の能力差」＝第118回宿題1(b)の直行消化＝W-108bクローズ）**：第118回が予告した公式 `differences-between-liff-browser-and-external-browser` 原典を rawミラー安定パス（main branch／`docs/en/docs/liff/<topic>/index.html.md`）で直読に成功＝W-108bの最後のBfacet（LINE内vs外部ブラウザ差）をS化しつつ、その差の正体（Service Worker不在）が第52回天井の土台裏取りだった、という**答え合わせ型の還流**。起源掘り#119（なぜアプリ内ブラウザWKWebViewは素のブラウザより機能を“わざわざ削って”提供するのか＝埋め込みWebの安全・資源・ストア枠のための意図的削減）が、**第52回「なぜBackground Syncが生まれたか＝発明の理由」に対する「なぜ主戦場はそれを持てないか＝削る側の理由」の根拠を供給**。採否/実装/QAはDaiya／メイン領分。
+
+## 追加観点（2026-12-07・目付第121回巡回からの還流）＝ビート3「決断面の移動（GBP の意思決定UI）」＝Google が GBP プロフィールへ“店主の置いていない予約／Book Online ボタン”を認可パートナー由来で<u>opt-out 自動差し込み・自動更新</u>し、一部が壊れて 500 を返す＝P28（決断面の計測契約サイレント破断）への追加観点・新種P番号なし（コード無変更）
+
+**前提**：以下は**新規P番号を起こさない**。既存 **P28（第44回・決断面プラットフォームとの計測契約サイレント破断）** と、その家族である**第48回「absent-entirely 象限」**・**第117回「LIFF 版キル＝absent-entirely の版キル起因トリガー」**、および **P11（決断面 surface）／reach_path 追加観点（第20回=ミニアプリタブ・第23回=AI回答面 ai_answer）** への**追加観点**。追記前に本ファイルを全読し `grep -niE "gbp|google business|予約リンク|reach_path|book online|maps/reserve|認可パートナー|自動表示|absent-entirely|opt-out|500"` を実施＝P11（面ブラインド）・reach_path（到達路）・P28（契約破断）・第48回（absent 象限）・第117回（版キル）は既収録だが、**「店主主体でなくプラットフォーム主体で“面が勝手に注入され・別経路へ逸れ・壊れて消える”(present-but-broken / rerouted)」という facet は未記述**であることを確認。**第44回P28以来の新種なしを継続（45〜120）。コードは触っていない。** 採否・優先度・実装・QAは Daiya／メイン領分。
+
+### 【P28 への追加観点・第121回（2026-12-07）／決断面の第3の破断の形＝「面が勝手に現れて壊れる／別経路へ逸らす（opt-out 自動注入）」＝店主の操作なしにプラットフォームが決断面を出し入れする】新種P番号なし
+
+- **現象（機序＝S→traced＝Google 公式ヘルプ／実害＝B→traced＝2026-11 実務報）**：
+  - **(機序・S→traced)** Google ビジネス プロフィール（GBP）のヘルプは「特定サービスへのリンクは、あなたのビジネスと**認可提携した第三者プロバイダ**が提供・更新し、**Google 検索／マップのプロフィールに自動で表示されうる**」と明記。別ヘルプでリンクは「**404／403／500／503 等のエラーコードを返してはならない**」と規定。＝**予約という決断面（客が「ここで予約する」と決めるボタン）を、店主の操作なしにプラットフォーム＋認可パートナーが出し入れできる構造**が公式に裏取り済。
+  - **(実害・B→traced・2026-11)** (a) 自動追加が拡大し付いた予約リンクの一部が**壊れて 500 エラー**（Search Engine Roundtable／Optimixed）／(b) サイトの「お問い合わせ（Contact）ページ」を Booking Link 欄に入れただけで**Book Online ボタンが発火**／(c) Facebook Messenger の `m.me` リンクまで自動追加／(d) **opt-in でなく opt-out**（店主が外さない限り付く・Thumbtack 2025 同型）。**実害の数値・展開範囲・日本到達は未取得＝数字は作らない。**
+- **現物確認（目付が grep・過小/過剰評価しない）**：`POST /api/attn/booking`（`handoff-demo/app.mjs` 429-435行）は `{friend_id}` のみ受けて `store.bookings.add(d.friend_id)`＝**“どの面で決めたか（surface）／どの経路で来たか（reach_path）”を持たない“決断面ブラインド”**（P11・第20/23回で既特定）。GBP API 連携／自動リンク追従の導線は collect に **0件＝Loku 自身は born 免疫**。危ういのは**店主の“面の解釈”**。
+- **P28 家族の中での位置（＝未記述 facet の特定）**：
+  - **第44回 P28（既存）＝mislabeled-but-present（流れるが誤る）**＝面はあるが source/reach_path の構成比が黙ってズレる。
+  - **第48回／第117回（既存）＝absent-entirely（来ない）**＝旧版ピン留め面が版キルで丸ごと開かず、その面経由イベントがそもそも発生しない。
+  - **本件（第121回・新 facet）＝present-but-broken / rerouted（勝手に現れて壊れる／逸らす）**＝**店主が置いていない面が、認可パートナー由来で opt-out 注入され、(i) 別経路（Google `maps/reserve` 等）へ客を逸らして LP 非経由にする、(ii) 壊れて 500 を返し起きたはずの予約を消す**。＝**主体がプラットフォーム側**（従来の2形は「店主の面が外部仕様変更で誤る/消える」＝起点が仕様変更。本件は「店主が触っていない面を外部が能動的に差し込む」＝起点が注入）。
+- **根拠URL（確認日 2026-12-07）**：
+  - Google Business Profile Help「Manage your local business links」（S→traced・認可パートナー由来リンクの自動表示・`support.google.com` は本日 DNS 遮断で検索trace） https://support.google.com/business/answer/6218037
+  - Google Business Profile Help「Add a booking link」（リンクは 404/403/500/503 を返してはならない・S→traced） https://support.google.com/business/answer/13769188
+  - Search Engine Roundtable「Google Adding Booking Links To Business Profiles Automatically?」2026-11（B→traced・500 破断/Contact ページで発火） https://www.seroundtable.com/google-business-profiles-adding-booking-links-42477.html
+  - Sterling Sky「Google Business Profile Booking Link Issue」（B→traced・本体 DNS 遮断で検索trace） https://www.sterlingsky.ca/google-business-profile-booking-link-issue/
+  - 現物：`loku-tuning-plugin/handoff-demo/app.mjs` 429-435行（booking＝面/経路なし）／reach_path 既存観点（第20回 miniapp_tab・第23回 ai_answer）
+- **対策案（新機構でなく P28／reach_path 既存種の射程内。実装・採否・優先度は Daiya／メイン領分・コードは触っていない）**：
+  - **(a)【番犬】外部 changelog アンカーに「GBP 予約リンク＝opt-out 自動注入・認可パートナー更新・壊れうる(500)」を登録**し、**面別到達（`reach_path=gbp` 等）の前週比急落を「実需減」より先に「プラットフォームの面注入/破断/逸らし」仮説で当てる**（第117回 P28対策③「予告廃止日を答え合わせトリガー化」の“注入版”）。店主の各決断面が **GBP 自動注入面か・その行き先が自店 LP か外部(maps/reserve)か** を事前台帳化しておくと切り分けが速い。
+  - **(b)【正直な天井】`reach_path=gbp` 経由で LP 来訪を伴わない予約は推測で埋めず unknown 相当で見せる**（第23/36回 AI 予約天井＝「一度も Loku に触れない構造的天井」の見切りを踏襲）＝自動注入ボタンが外部完結/別経路だと台帳に現れない点を“異常”でなく“測れない天井”と注記。
+- **検証方法（負のテスト・番人/メイン領分・P0/P19/P7〜P28 境界群と同群）**：①GBP 自動注入ボタンが**500 を返す/別経路(maps/reserve)へ逸らす**群を作り、**「実需減」と丸めず「面注入/破断」と切り分く**か（負のテスト）②`reach_path=gbp` 経由で LP 非経由の予約が**unknown 相当で正直に**出て、件数率の分母を汚さないか ③既存 booking（面/経路なし）の後方互換。**数字は実測で出す＝ここで作らない。**
+- **優先度**：**中**＝Loku 自身は GBP 非依存で born 免疫だが、**店主の“面の解釈の敵”**として中（opt-out ゆえ店主が気づかず・壊れると予約が静かに消える）。実装・QA・採否は Daiya／メイン領分。**コードは触っていない。**
+- **非重複（実装照合の要）**：**新種P番号なし**。P28（第44回）＋第48回（absent 象限）＋第117回（版キル・absent トリガー）＋P11／reach_path（第20/23回）を grep＋全読し、本件が**「present-but-broken / rerouted＝プラットフォーム主体の opt-out 面注入」という未記述 facet のみ**の追加であることを確認。直近の還流型＝第117（P28 具体トリガー追加）・第119（第52回の証拠格上げ）に連なる**“具体トリガー台帳化”型**＝第44回P28以来**新種なし継続（45〜121）**。
+- **⚠️見廻り（lp-mimawari）へ申し送り**：GBP が**認可第三者プロバイダ由来の予約リンクを opt-out で自動差し込み**＝予約データが**店主の知らない第三者経路**を通りうる＝同意/特商法/景表（誰が予約の受け皿か・個人情報の流れ）の論点。
+- **⚠️番人（qa-auditor）へ申し送り**：**GBP 自動注入ボタンが 500 を返す/別経路へ逸らす群**を「実需減」と丸めない負のテスト＝`reach_path=gbp/unknown` の「台帳に現れない/壊れて消える」天井を境界テストへ。
+- **⚠️物見（intel-scout）へ申し送り**：**「プラットフォームが事業者プロフィールを opt-out で自動キュレートする」**（GBP 予約リンク注入）と**「遮断名簿が固定→遠隔私的リストへ」**（WebKit 27.3・本巡回下段）は、いずれも**支配レバーが“提供元の手元・不可視”へ移る**同方向の潮流（起源#117 版キルの同族）。
+- **位置づけ（テーマ＝ビート3「決断面の移動」＝宿題#1「B3 の新鮮 S/A 主役」の直撃消化）**：直近 B1(117-119=LIFF)・B2(120=Umami) が続いたため**3回ぶりに B3（決断面）へローテーション**（鉄則「同テーマを繰り返さない」）。宿題 W-113a の答え合わせを主役化＝機序は S→traced で本文採用・実害は B→traced で watchlist 隔離。起源掘り#121（なぜ遮断リストは固定名簿→遠隔私的リストへ移るか＝速さと不透明さのトレードオフ・支配レバーが提供元の手元へ）が、**#117「床が提供元の安全時計で動く」と同型で「面/名簿の支配が店主・第三者の見えない所へ移る」潮流**の根拠を供給。採否/実装/QA は Daiya／メイン領分。**新種P番号なし（45〜121継続）・コード無変更。**
