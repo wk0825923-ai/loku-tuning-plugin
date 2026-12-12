@@ -3225,3 +3225,31 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 - **⚠️番人（qa-auditor）へ申し送り**：現物 `tick()`＋`getBoundingClientRect()` 毎tick（8箱×200ms）の**強制リフロー実測の負のテスト**＝低速CPUスロットリング下で DevTools Performance の「Recalculate Style／Layout」回数を測り、観測者効果が `active_sec`/読了率を押し下げないか確認（上記検証方法①②）。
 - **⚠️物見（intel-scout）へ申し送り**：OSS計測（Plausible/Umami/PostHog）の**計測スクリプト堅牢化テク**（polling→observer、強制リフロー除去、非対話イベントの整合）は github.com releases/CHANGELOG が健在窓ゆえ裏取り確実な継続鉱脈。
 - **位置づけ（テーマ＝ビート2「計測・分析技術」＝宿題#1(a)「B1(123)の次ゆえ B2 の新鮮S/A主役」の消化）**：録画マスキング（118/120/122/123 連続＝飽和）は主役化せず下段どまりにし、**“計測スクリプト堅牢化テク（polling→observer）”という未マップfacet**を主役化。既出の第95回設計判断を**重複させず“2点だけ”足す**還流（第117/119/121/123と同じ“既存家族の未埋め象限に絞る＋証拠格上げ”型）。起源掘り#124（なぜ `ResizeObserver` が `IntersectionObserver` と別に要るか＝「交差」と「寸法変化」の別欠落）が、本観点の「道具の使い分け」の why を供給。採否/実装/QA は Daiya／メイン領分。**新種P番号なし（45〜124継続）・コード無変更。**
+
+## 追加観点（2026-12-12・目付第125回巡回からの還流）＝ビート3「決断面の移動」＝LINE「同意の簡素化」が openid だけだと同意画面＝友だち追加プロンプトごと消える／2026-01-08以降の新チャネルは既定常時ON＝merge が当てにする「LIFF同意画面が出る」前提が新チャネルで崩れうる・新種P番号なし・コード無変更
+
+### 【P11への追加観点・第125回巡回（2026-12-12）／決断面（同意/友だち追加画面）そのものの“出現可否”という前提条件＝merge の obtained_by/method と friend_id 結合は「LIFF同意画面が出る」という外部構成に乗っている】新種P番号なし
+
+**前提**：以下は実装照合表（P0-P3済）・P5〜P35ほか・P9への追加観点（第67回＝複数OAで friend_id がプロバイダ跨ぎに分裂＝アンカーの分裂）・P11（決断面surface＝予約/問い合わせが“どの面”で起きたか）とは**重複しない P11への追加観点**。新種P番号は起こさない（45〜125継続）。テーマ選定＝直近 B2(122,124)・B1(123) ゆえビート3へローテーション／録画マスキング・bot自律クローラは飽和ゆえ回避（宿題#1(a)「B3優先・LIFF友だち追加同意画面が merge/consent 導線に効くかの現物照合」の消化）。**コードは触っていない。**
+
+- **現象**：LINE MINIアプリの**「チャネル同意の簡素化（channel consent simplification）」**は**利用者ID取得権限（`openid` スコープ）だけ**を対象に同意画面を省く機能（S一次・LINE Developers／本体 developers.line.biz はDNS遮断ゆえ検索snippetで逐語traced）。
+  - **逐語trace①**：Scope 欄に `openid` だけを指定した状態でこの機能を有効化すると、**認証画面（verification screen）とチャネル同意画面（channel consent screen）が表示されず**、結果として「友だち追加オプション（add friend option）」で友だち追加を促せない（“you can't prompt users to add friends using the add friend option”）。
+  - **逐語trace②（回避策）**：LINE公式が “We recommend specifying scopes other than openid in the Scope section and displaying the verification screen.” ＝**`openid` 以外のスコープも1つ要求して認証画面を出すことを推奨**。
+  - **逐語trace③（既定ON）**：**2026-01-08以降に作成したチャネルは「チャネル同意の簡素化」がコンソール設定なしで常時有効**（JA docs trace）＝新規チャネルほど誰も選ばずにこの構成に入る。認定プロバイダのチャネルでは友だち追加オプションは既定ON。
+  - 併せて **`liff_prompt_bot_id`（LIFF URL/パーマネントリンクに付与し同意画面に出すOAを basic/premium ID で切替・要LIFF v2.32.0）が2026-11-09に再開**（2026-09-15 一時停止から）＝第67回 P9家族の“表示側レバー”。**切替先は許可リストに事前登録が必要＝最大1,000件（既定OA含む・審査なし即時反映）／複数OA利用はチャネルのサービス提供地域=「日本」が要件**（raw原典で確認・S）。`bot_prompt` は normal（同意画面内）/aggressive（同意後の別画面）。※LINE Login OAuth 側の等価は `prompt_bot_id`。
+  - **現物確認（目付grep）**：`POST /api/attn/merge`（app.mjs 459-493行）は LINE友だち追加の LIFFコールバックから `anon_id`/`friend_id`/`consented`/`consent_record`（`obtained_by`／`method:'liff_optin'`／467-475行）を受け取り `store.identity.set(anon→{friend_id,consented,...})`（482行）で匿名来訪を実名客に結ぶ。この受け口は**「友だち追加＝同意画面が出て、そこで利用者が友だちになった」ことを前提に `method:'liff_optin'` と記録**する。`consentedFriends`（270-276行）は因果エンジン/実測CVRの分母。
+- **P9追加観点・P11本体との非重複（追加観点の要）**：**P9追加観点（第67回）＝実名アンカー friend_id が“プロバイダ跨ぎで割れる”（結合先が分裂）**。**P11本体＝予約/問い合わせが“どの面で起きたか”の surface 軸（booking/journey に面ラベルが無い）**。**本追加観点＝決断面（同意/友だち追加画面）“そのものの出現可否”＝結合イベント（merge）が構成次第で発火しない**＝P11本体が「merge の obtained_by/method は当たり」と据えた点（305行）への**前提条件の1行追加**（＝“その決断面は構成次第で出ない”）。liff_prompt_bot_id は P9家族の“表示側レバー”として明記（新語彙は増やさない）。
+- **根拠URL（機構＝S→traced・現物＝目付grep）**：
+  - LINE Developers「チャネル同意の簡素化」（openid 限定・画面省略・2026-01-08以降既定ON＝S→traced） https://developers.line.biz/ja/docs/line-mini-app/develop/channel-consent-simplification/
+  - LINE Developers「友だち追加オプション」（`liff_prompt_bot_id`・許可リスト最大1,000件/審査なし即時/日本地域要件・`bot_prompt` normal/aggressive・要LIFF v2.32.0＝**公式docsソースのGitHub rawミラーで原典直読=清潔一次S**） https://raw.githubusercontent.com/line/line-developers-docs-source/main/docs/en/docs/line-mini-app/service/add-friend-option/index.html.md （表示用 https://developers.line.biz/ja/docs/line-mini-app/service/add-friend-option/ ）
+  - LINE Developers News 2026（LIFF v2.32.0・2026-11-09・表示OA切替の再開／v2.20.0〜v2.31.0 XSS→旧版制限 around 2026-11-24＝S→traced） https://developers.line.biz/ja/news/2026/
+  - 現物: loku-tuning-plugin/handoff-demo/app.mjs（merge 459-493行・identity 51行・consent_record 467-482行・consentedFriends 270-276行・tenantOfFriend 152-159行）
+- **対策案（コード無変更・設計材料）**：
+  1. **Loku LIFF のスコープに `openid` 以外を1つ含めて認証画面を出す（LINE公式回避策・運用の一線）**：2026-01-08以降作成のチャネルで simplification が既定ONでも、`profile` 等を併せて要求すれば認証/同意画面＝友だち追加プロンプトが出る＝merge の発火前提を保てる（スコープ設計＝Daiya／見廻り領分）。または `liff.requestFriendship()`（v2.28.0〜・テンプレ属性 v2.30.0）を代替導線にする（ただし同意由来の記録は `liff_optin` と別物＝記録設計は見廻り領分）。
+  2. **`consent_record` の obtained_by/method が実際の画面出現と整合するかの監査観点**：同意画面が出ない構成だと `obtained_by:'店舗のLIFF同意画面'`／`method:'liff_optin'`（467-475行）が実態と食い違う＝「出たことになっている作り話」になりうる。記録の真正性は APPI31条“確認・記録義務”に直結（見廻り申し送り）。
+  3. **liff_prompt_bot_id ↔ テナント対応の整合**：1チャネルで複数OA（別スタジオ）を束ねる運用では、`liff_prompt_bot_id` が店舗とずれる/未指定で既定OAに落ちると anon→friend が別テナントOAに結合＝`tenantOfFriend()`（152行）/RLS相当の結合先がずれる（P9家族の“表示側”の実害）。
+- **検証方法**：①simplification ON×`openid`のみのチャネルで**友だち追加プロンプトが出ないことを再現**、②その時 `/api/attn/merge` が発火せず `consentedFriends`（因果分母・270-276行）が痩せる**負のテスト**（＝「来訪はあるのにCVR/友だちが増えない」を“客足減”と誤認しない回帰）、③`liff_prompt_bot_id` を別OAへ向けた時に**別テナントへ結合しないテナント越境回帰**（tenantOfFriend 152行）、④`openid` 以外スコープ併用時に認証/同意画面が出て merge が従来どおり発火するか（後方互換）をE2Eで確認（メイン/番人領分・1スタジオ目本番化時・P7〜P35境界テストと同群）。
+- **放置すると（店主の数字のどこが狂うか）**：2026-01-08以降作成の新スタジオチャネルで LIFF が `openid` だけを要求していると、(1)**友だち追加プロンプトが出ない→来訪はあるのに友だち化（LINEで追客できる実名客）が増えない**＝`consentedFriends`（実測CVRの分母・因果の母数）が痩せ「来訪多・CVR異常低」と誤表示、(2)原因が「客足」か「同意画面が消えた構成」か**区別できず打ち手を誤る**、(3)複数OA×liff_prompt_bot_id のずれ/未指定で**別テナント台帳に来訪者が紛れ込む**。高単価・比較検討型スタジオほど影響大。
+- **見廻り(lp-mimawari)へ**：同意記録の由来（obtained_by/method）が同意画面の出現に依存＝APPI31条の確認・記録義務の論点／`requestFriendship()` 代替導線の同意由来記録。**番人(qa-auditor)へ**：上記検証方法①〜④を境界テストに追加（特に②の負のテストと③のテナント越境回帰）。**物見(intel-scout)へ**：「同意画面を省く」摩擦削減トレンド（LINE simplification／Google Consent Mode／ワンタップ同意）＝決断面設計の業界動向。
+- **非重複（実装照合の要）**：**新種P番号なし**。P9追加観点（第67回・1910行）＋P11本体（298-318行）＋merge（459-493行）を grep＋全読。**追加は“決断面そのものの出現可否という前提条件”1点のみ**＝P9（結合先の分裂）・P11（surface ラベル）とは別facet。第44回P28以来**新種なし継続（45〜125）**。**コードは触っていない。採否・優先度・実装・QA は Daiya／メイン領分。**
+- **出典**：上記根拠URL群。**起源＝なぜ「同意画面を省く機能（simplification）」が生まれたか＝同意画面は「法的に要る関門」と「転換を削る摩擦」の二律背反の産物で、最軽量の権限（openid）に限って関門を撤去し摩擦ゼロ入場を実現した＝origins.md #125件目**（origins #247「同意モード／cookieless ping＝分母を守る」との対＝片や分母を守り片や摩擦を消す／両刃＝友だち追加という決断面も一緒に消える）。
