@@ -3253,3 +3253,37 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 - **見廻り(lp-mimawari)へ**：同意記録の由来（obtained_by/method）が同意画面の出現に依存＝APPI31条の確認・記録義務の論点／`requestFriendship()` 代替導線の同意由来記録。**番人(qa-auditor)へ**：上記検証方法①〜④を境界テストに追加（特に②の負のテストと③のテナント越境回帰）。**物見(intel-scout)へ**：「同意画面を省く」摩擦削減トレンド（LINE simplification／Google Consent Mode／ワンタップ同意）＝決断面設計の業界動向。
 - **非重複（実装照合の要）**：**新種P番号なし**。P9追加観点（第67回・1910行）＋P11本体（298-318行）＋merge（459-493行）を grep＋全読。**追加は“決断面そのものの出現可否という前提条件”1点のみ**＝P9（結合先の分裂）・P11（surface ラベル）とは別facet。第44回P28以来**新種なし継続（45〜125）**。**コードは触っていない。採否・優先度・実装・QA は Daiya／メイン領分。**
 - **出典**：上記根拠URL群。**起源＝なぜ「同意画面を省く機能（simplification）」が生まれたか＝同意画面は「法的に要る関門」と「転換を削る摩擦」の二律背反の産物で、最軽量の権限（openid）に限って関門を撤去し摩擦ゼロ入場を実現した＝origins.md #125件目**（origins #247「同意モード／cookieless ping＝分母を守る」との対＝片や分母を守り片や摩擦を消す／両刃＝友だち追加という決断面も一緒に消える）。
+
+---
+
+### 【既存P19追加観点／origins#110ブロックへの“答え合わせ＝証拠格上げ”＋強制リフロー家系（第95/124回）への追加観点・第126回巡回（2026-12-13）／PostHog-js が離脱ビーコンを text/plain 化（第110回の設計図予測の実在実装）＋ content-visibility × getBoundingClientRect の un-skip 相互作用】新種P番号なし（45〜126継続）
+
+**前提**：以下は実装照合表（P0-P35ほか）と**重複しない**。(a)は既存の**P19追加観点（本ファイル 2979行〜＝離脱 sendBeacon の `application/json`×クロスオリジン preflight 罠）／origins#110** への**証拠格上げ（新発見でなく、ノートの“設計図どまり”予測を大手が実装した答え合わせ）**。(b)は既存の**強制リフロー家系（第95回 IntersectionObserver 非採用＝意図的設計／第124回 Plausible ResizeObserver＝polling→observer）** への**追加観点（content-visibility という未マップfacet）**。**コードは触っていない。** 追記前に `text/plain`/`preflight`/`CORS`/`application/json`/`content-visibility`/`getBoundingClientRect`/`ResizeObserver` で全read＋grep済＝(a)は既存ブロックが「予測」で止まっていた箇所の証拠格上げ・(b)の content-visibility は未マップfacetを確認（seed-sprawl回避・第107回恒久メモ(iv)）。
+
+#### (a) 答え合わせ＝証拠格上げ：PostHog-js 1.450.1（2026-11-17）が離脱ビーコンを bare text/plain 化＝第110回の予測（line 2996(b)）の実在実装
+
+- **現象（一次の事実・A）**：PostHog-js CHANGELOG（GitHub rawミラー原典＝清潔一次A）`1.450.1`（2026-11-17）逐語＝“**Send base64 beacon bodies as bare `text/plain` so `/i/v0/e/` accepts page-unload events**”＝離脱（page-unload）イベントが受理されるよう、ビーコン本文を base64 して**素の `text/plain`** で送る。従来 `application/json` 相当だと別オリジン受け口で preflight が要り、離脱の瞬間に落ちていた、という同根の対策を本番で採った。
+- **位置づけ（誇張しない）**：本ファイル **line 2996(b)** は第110回（2026-11-11）に「クロスオリジン集約が将来不可避な場合のみ、離脱ビーコンの本文を `text/plain` の Blob で JSON 文字列として送る（＝安全リスト＝preflight無し）」と**設計図どまりで予測**していた。今回 PostHog がまさにその一手を出荷＝**予測の的中確認＝証拠格上げ**（第124回 Plausible ResizeObserver が「IO 非採用＝意図的設計」を実装で裏書きしたのと同じ型）。**新種P番号なし・新しい穴の発見でもない。**
+- **現物との突き合わせ＝Loku の born 免疫（再確認）**：`flush()`（index.html 473行）は `navigator.sendBeacon(FLUSH_ENDPOINT, new Blob([flushPayload()],{type:'application/json'}))`。だが `FLUSH_ENDPOINT` 既定は相対パス `/api/attn/collect`＝**必ず同一オリジン**＝preflight が規格上起きない＝`application/json` のまま安全。PostHog が今回払った移行コストを、Loku は「送り先を同一オリジンに留める」1条件で最初から回避（この1条件が P3 ITP 7日削除回避・P5 起源入力保持と同時に効く多重防御＝本ファイル 2992行）。
+- **根拠URL**：
+  - PostHog-js CHANGELOG（raw原典・A／1.450.1=2026-11-17）： https://raw.githubusercontent.com/PostHog/posthog-js/main/packages/browser/CHANGELOG.md
+  - MDN「CORS-safelisted request header」（安全リスト3種・application/json 非該当＝preflight要・S）： https://raw.githubusercontent.com/mdn/content/main/files/en-us/glossary/cors-safelisted_request_header/index.md
+  - 既存の机序一次（本ファイル 2986-2990行・Chromium blink-dev / WebKit LayoutTests / origins#110）
+- **対策案（コード無変更・設計材料）**：**現状維持が正着**（同一オリジン相対パス）。将来スタジオ横断の共通集約ドメイン（例 `collect.loku.jp`）へ絶対URLで送る構成に変える“なら”、離脱ビーコン本文を `text/plain` Blob（JSON文字列）＋サーバ側 `JSON.parse` に（＝PostHog と同じ一手を設計に先入れ）。**判断はDaiya。**
+- **検証方法（メイン/番人領分・本番化時）**：`FLUSH_ENDPOINT` が (i)同一オリジン相対パス時 と (ii)仮に別ドメイン絶対URL時 の離脱ビーコン到達率を受け口ログで実測比較＝(ii)で落ちるなら preflight ドロップの実証＝`text/plain` 化で回復するかを併せ確認。**数字は実測で出す＝ここで作らない。**
+- **優先度**：**低（現行の同一オリジン集約が維持される限り実装不要）**。クロスオリジン集約を検討する局面が来た時のみ「中」。
+
+#### (b) 追加観点：content-visibility:auto × tick() の getBoundingClientRect ＝ブラウザが省いた描画を計測が un-skip する観測者効果（強制リフロー家系の未マップfacet）
+
+- **現象（機序＝S／派生元＝A）**：PostHog-js CHANGELOG `1.447.9`（2026-11-10）逐語＝“**full snapshots no longer force the layout of `content-visibility` content the browser skips**”＝録画の全体スナップショットが、ブラウザが省いた `content-visibility` 領域のレイアウトを強制するのをやめた。機序（web.dev/WebKit・S）＝`content-visibility:auto` 要素“自身”への `getBoundingClientRect()` は既にレイアウト済みで安全だが、**その子孫を測ると、ブラウザが省いていた style/layout を強制させる**（＝省エネの台無し＝観測者効果）。
+- **現物との突き合わせ（目付grep・過剰批判しない）**：`tick()`（index.html 353行）は `var r=b.el.getBoundingClientRect()` を 8箱×200ms 毎回。**もしスタジオのLPが計測対象セクションを `content-visibility:auto` で包み、計測箱がその子孫なら**、初回測定が省かれた描画を強制しうる。**ただし誇張しない**＝WebKit は 2022（bug 237369 lazy layout）/2024（Optimize lazy layout＝1サブツリー1回）の最適化で強制レイアウトを**初回一時コストに抑える**＝毎tick垂れ流しではない。Loku 現物は `content-visibility` を自分では使っていない（計測核grep 0件）＝相互作用はあくまで**LP側がこのCSSを使う場合の条件つき接触点**。
+- **第95/124回との非重複（追加観点の要）**：**第95回＝IntersectionObserver 非採用は意図的設計**（可視判定）。**第124回＝Plausible が scroll depth ポーリングを ResizeObserver 化＝計測スクリプト由来の強制リフロー除去**（寸法変化の観測手段）。**今回＝content-visibility でブラウザが“わざと省いた”描画を、計測の getBoundingClientRect が呼び戻す副作用**（観測対象が省かれている場合）＝別facet（観測手段でなく“un-skip の副作用”）。
+- **根拠URL**：
+  - PostHog-js CHANGELOG 1.447.9（raw原典・A・派生元）： https://raw.githubusercontent.com/PostHog/posthog-js/main/packages/browser/CHANGELOG.md
+  - web.dev「content-visibility」（S・機序＝省いた内容の子孫を測ると強制レイアウト）： https://web.dev/content-visibility
+  - WebKit Bugzilla 237369（lazy layout for forced layout・2022）／2024「Optimize lazy layout」（サブツリーごと1回）＝`bugs.webkit.org`/`lists.webkit.org` はDNS遮断で検索index上のpath/件名確認＝S→traced
+  - 現物: loku-tuning-plugin/index.html `tick()` 353行（getBoundingClientRect 毎tick）
+- **対策案（コード無変更・QA観点が主）**：**コードは変えない**。(1)LP側で計測対象セクションを `content-visibility:auto` で包まない運用（制作ガイドライン）か、(2)包むなら番人が初回測定時のjank（active_sec/読了率への影響）を実測して許容範囲を確認。loku-attn.js 側で先回りの最適化を足さない（現物は毎tick同一箱を測るので WebKit 最適化後は初回のみ＝過剰実装を避ける）。**判断はDaiya。**
+- **検証方法（メイン/番人領分・本番化時）**：`content-visibility:auto` を使うLPと使わないLPで、型落ちiPhone/LINE内WKWebView の計測ループ由来 jank（long task）と active_sec/読了率の差をE2E実測。**数字は実測で出す＝ここで作らない。**
+- **優先度**：**低（本番LP構成依存・条件つき接触点・WebKit最適化で初回一時コスト）**。
+- **起源（origins.md 記録済・#126件目・通し126回）**：なぜ content-visibility が生まれ計測と衝突するか＝長大ページの画面外描画の無駄を、CSS Containment の「独立の約束」を土台に「画面外は描画を省き近づいたら描く」を1行に畳んだ発明。DOMは残す（検索・計測から見える）が描画だけ省く＝副作用として計測の getBoundingClientRect が省かれた描画を un-skip する観測者のジレンマを生んだ。origins#124（ResizeObserver＝観測手段）と直交する対。
