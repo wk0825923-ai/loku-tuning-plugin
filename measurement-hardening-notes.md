@@ -3253,3 +3253,38 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 - **見廻り(lp-mimawari)へ**：同意記録の由来（obtained_by/method）が同意画面の出現に依存＝APPI31条の確認・記録義務の論点／`requestFriendship()` 代替導線の同意由来記録。**番人(qa-auditor)へ**：上記検証方法①〜④を境界テストに追加（特に②の負のテストと③のテナント越境回帰）。**物見(intel-scout)へ**：「同意画面を省く」摩擦削減トレンド（LINE simplification／Google Consent Mode／ワンタップ同意）＝決断面設計の業界動向。
 - **非重複（実装照合の要）**：**新種P番号なし**。P9追加観点（第67回・1910行）＋P11本体（298-318行）＋merge（459-493行）を grep＋全読。**追加は“決断面そのものの出現可否という前提条件”1点のみ**＝P9（結合先の分裂）・P11（surface ラベル）とは別facet。第44回P28以来**新種なし継続（45〜125）**。**コードは触っていない。採否・優先度・実装・QA は Daiya／メイン領分。**
 - **出典**：上記根拠URL群。**起源＝なぜ「同意画面を省く機能（simplification）」が生まれたか＝同意画面は「法的に要る関門」と「転換を削る摩擦」の二律背反の産物で、最軽量の権限（openid）に限って関門を撤去し摩擦ゼロ入場を実現した＝origins.md #125件目**（origins #247「同意モード／cookieless ping＝分母を守る」との対＝片や分母を守り片や摩擦を消す／両刃＝友だち追加という決断面も一緒に消える）。
+
+## 追加観点（2026-12-14・目付第126回巡回からの還流）＝ビート2「計測・分析技術」＝PostHog の計測SDK(posthog-js)が離脱 `sendBeacon` の“戻り値を見て黙って落とさない”を実装出荷＝**P19（第18回の設計図だけの種）の答え合わせ＝証拠格上げ**＋**処方訂正**（keepaliveフォールバックは容量拒否では無駄）＋P0前ガード（本文型）・新種P番号なし（コード無変更）
+
+**前提**：新種は起こさない＝第44回P28以来 **新種なし継続（45〜126）**。追記前に本ファイル全読＝P0〜P19/P35 を grep し、既存 **P19（485-496行＝離脱 sendBeacon の返り値 false を見て fetch keepalive へフォールバック＋ペイロード軽量化）** と **P0裏書き（182-191行＝sendBeacon 主を維持し keepalive へ安易に乗り換えない）** に論点が集約済みと確認。「posthog-js」「1.400.0」「quota rejection」「CORS preflight」「application/json 同一オリジン born免疫」は本ファイル0件＝重複なし。本項は**既存 P19 を外部の実在実装で答え合わせ＝証拠格上げする“書く還流の最軽量型”（第124回Plausible・第86/87と同型）＋処方の訂正**。テーマ＝ビート2（録画マスキング118-123飽和・bot自律クローラ123飽和を避け「計測スクリプトの送信トランスポート内部実装」という別レイヤーへ）。**コードは触っていない。** 採否・実装・QAはDaiya／メイン領分。
+
+### 現象（A一次＝posthog-js CHANGELOG 逐語・証拠格上げ）
+- **posthog-js v1.400.0（2026-07-14・PR #4140・A）逐語**：“Handle `sendBeacon` quota rejections instead of silently dropping events. A beacon rejected by the browser (over the page's shared ~64KiB in-flight keepalive quota) is now split in half and re-sent recursively so the batch delivers as far as the quota allows; a rejected payload that cannot be split falls back to a non-keepalive fetch and logs a warning. **Previously the boolean return of `sendBeacon` was ignored and an over-quota unload batch was lost with no signal.**”
+  - ＝**第18回で立てた P19（戻り値 false＝キュー溢れ/64KiB超で黙って落ちる→拾い直す）を、業界大手の計測SDKが現実に実装出荷**した＝**P19は“うちの設計図だけの予測”から“外部実装による答え合わせ”へ格上げ**（第124回 Plausible ResizeObserver と同型＝**新発見ではなく証拠格上げ**・誇張しない）。
+- **posthog-js v1.431.7（2026-09-14・PR #4937・A）逐語**：“Avoid fetch keepalive quota failures when multiple event requests are in flight.” ＝**同じ“予算の奪い合い”が現実の障害**として継続している裏書き。
+- **posthog-js v1.399.4（2026-07-14・PR #4139・A）逐語**（本文型facet）：“Encode uncompressed `sendBeacon` bodies as base64 form data so the beacon keeps a CORS-simple content type. Previously an uncompressed unload beacon was sent as `application/json`, which forces a CORS preflight — a preflight cannot complete while the page unloads, so on cross-origin hosts the browser silently dropped the POST and the final batch of events was lost.” ／ **v1.450.1（2026-11-17・PR #5735）**＝“Send base64 beacon bodies as bare `text/plain` so /i/v0/e/ accepts page-unload events when gzip compression is disabled or unavailable.”
+- **鮮度の正直メモ**：これらは 2026-07〜（直近 v1.450.1=2026-11）＝“今月の新作”ではなく、今回の横断探索で初めて拾えた**積み残しの答え合わせ**。鮮度を偽らない。
+
+### 現物との突き合わせ（P19の穴は現存・本文型は同一オリジンで born 免疫）
+- 離脱フラッシュ `flush()`（index.html 461-476行）＝`visibilitychange(hidden)`主＋`pagehide`（475-476行）の二段（P0実装済）で `try{ navigator.sendBeacon(FLUSH_ENDPOINT, new Blob([flushPayload()],{type:'application/json'})); }catch(e){}`（473行）。**例外(catch)しか見ておらず戻り値 false を無視**＝PostHog が今回塞いだ「黙って落ちる」穴を**うちはまだ持つ**（P19現存）。ただし `flushPayload()` はサロンLPの箱約10個＝**64KiB上限に遠く発火はまれ**（脆弱性でなく予防接種レベル）。
+- 本文は `{type:'application/json'}`（473行）＝**PostHogが危険と判定した型そのもの**。だが `FLUSH_ENDPOINT='/api/attn/collect'`（464行・相対パス＝**同一オリジン**）＝クロスオリジンでないので **preflight 不要＝「黙って落ちる」罠に born 免疫**（同一オリジンPOSTにpreflightは発生しない）。免疫は「collect が同一オリジンである限り」の条件付き。
+
+### 対策案＝P19の処方訂正＋P0前ガード（コードは触らない・採否はDaiya／メイン領分・新種P番号なし）
+1. **【P19処方訂正・優先 中】** 既存 P19（492行）の「false 時は `fetch(keepalive:true)` へフォールバック」は**容量拒否では同一の ~64KiB 予算を共有するため無駄**（ノート493行が既に気づいていた点を PostHog 実装が裏書き）。正しい処方は **(a)バッチ/ペイロードを分割して入る分だけ届ける (b)割れない時だけ非keepalive の素 `fetch`＋警告ログ (c)そもそも `flushPayload()` を軽量に保ち 64KiB を踏まない**。＝**P0裏書き（keepalive へ安易に乗り換えない）とも整合**＝keepalive は“予算の別枠”でなく“同じ予算”ゆえ逃げ場にならない。
+2. **【P0前ガード・優先 低（同一オリジン維持なら不要）】** 将来 collect を**計測専用サブドメイン/CDN（別オリジン）へ移す**なら、離脱ビーコン本文を `application/json` から **CORS-simple な型（`text/plain`／base64 form-data）**へ替える（posthog-js v1.399.4/v1.450.1 の裏書き）。同一オリジンを保つ限り現行どおりで可（現行設計の裏書き）。
+3. **【同居の相互汚染ガード・優先 低】** ~64KiB 予算は**ページ共有**（起源#126）＝1ページに他社計測タグを同居させると離脱バッチが予算を奪い合い先着勝ち／後発が黙って落ちる（WHATWG Fetch #1816）。Lokuは**自前 inline script 1本・サードパーティ計測タグ非同居**ゆえ born 免疫（第95回「非同居」設計の離脱送信版）＝**「他社タグを同じページの離脱送信に足さない」運用規律**を明文化。
+
+### 検証方法（番人/メイン領分）
+- ①`flushPayload()` を意図的に 64KiB 超へ膨らませた時／送信中ビーコンのキュー満杯時に `sendBeacon` が false を返す再現、②戻り値チェック導入時のフォールバックが **keepalive ではなく「分割/非keepalive」**で欠測しないか、③フォールバック二重着信でも単調増加マージ(P1)で active_sec/box_stats が巻き戻らないか、④LINE内WKWebView/モバイルSafari で離脱二段(P0)と二重に走っても冪等か。⑤（前ガード）collect を別オリジン化した仮定で `application/json` 本文が preflight 不成立で離脱バッチを落とさないかの負のテスト。第124回持ち越し＝`getBoundingClientRect()` 毎tick の reflow 実測（CPUスロットリング下 DevTools Performance）も本番化時に。
+
+### 根拠URL（A＝実装者一次／S＝仕様）
+- posthog-js browser CHANGELOG（A一次・逐語DL）: https://raw.githubusercontent.com/PostHog/posthog-js/main/packages/browser/CHANGELOG.md （v1.400.0=PR #4140／v1.431.7=PR #4937／v1.399.4=PR #4139／v1.450.1=PR #5735）
+- PR #4140: https://github.com/PostHog/posthog-js/pull/4140 ／ PR #4139: https://github.com/PostHog/posthog-js/pull/4139
+- Huli「The 64KiB Limitation of navigator.sendBeacon」（A・Chromium/WebKitソース解析・既出・489行）: https://blog.huli.tw/2025/01/06/en/navigator-sendbeacon-64kib-and-source-code/
+- WHATWG Fetch #1816（keepalive 予算のページ共有と第三者競合の議論・S）: https://github.com/whatwg/fetch/issues/1816 ／ Mozilla bug 1871378（keepalive 本文64KB制限・S）: https://bugzilla.mozilla.org/show_bug.cgi?id=1871378
+- MDN `Navigator.sendBeacon`（S・既出）: https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon
+- 既出参照：P19（485-496行）／P0裏書き（182-191行）／origins #110（application/json→preflight・既掘り）／origins.md #126件目（なぜ sendBeacon と fetch keepalive は同じ ~64KiB 予算を束ねて共有するか）
+- 確認日 2026-12-14（目付第126回巡回）
+
+### 優先度
+**P19処方訂正＝中**（現状 box 約10個で発火はまれだが「黙って落ちる」は欠測した事実すらログに残らない型＝box増/フィールド増で将来顕在化＝データ破損の予防接種。処方は「分割/非keepalive」が正）。**P0前ガード＝低**（同一オリジン維持なら不要）。**同居汚染ガード＝低**（非同居設計で born 免疫・運用規律の明文化）。**新種P番号なし（45〜126継続）＝既存 P19/P0 への追加観点1本（証拠格上げ＋処方訂正）**。判断はDaiya。
