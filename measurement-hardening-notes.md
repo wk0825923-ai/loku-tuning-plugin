@@ -3288,3 +3288,41 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 
 ### 優先度
 **P19処方訂正＝中**（現状 box 約10個で発火はまれだが「黙って落ちる」は欠測した事実すらログに残らない型＝box増/フィールド増で将来顕在化＝データ破損の予防接種。処方は「分割/非keepalive」が正）。**P0前ガード＝低**（同一オリジン維持なら不要）。**同居汚染ガード＝低**（非同居設計で born 免疫・運用規律の明文化）。**新種P番号なし（45〜126継続）＝既存 P19/P0 への追加観点1本（証拠格上げ＋処方訂正）**。判断はDaiya。
+
+---
+
+## 追加観点（2026-12-15・目付第127回巡回からの還流）＝ビート1「計測精度の敵（bot混入）」＝PostHog の計測SDK(posthog-js)が新ヘッドレスブラウザ **Lightpanda** を bot UA 検知へ明示追加＝**既実装 P2「`BOT_UA_RE` 鮮度ギャップ（固定名簿は腐る）」の答え合わせ＝証拠格上げ**＋**`bot-report`（黙って消さない）の“当たり”再確認**・新種P番号なし（コード無変更）
+
+**前提**：新種は起こさない＝第44回P28以来 **新種なし継続（45〜127）**。追記前に本ファイル全読＝P2（bot除外・UA＋挙動＝実装照合表✅）と、既存の **P2追加観点（500-506行＝クラウドIP/アクション上限）** ・**P2追加観点 第2弾（589-611行＝UAリスト鮮度/クラウドIP実数/エージェンティックブラウザ）** を grep し、「Lightpanda」「denylist/allowlist の極性」「bot-report の当たり再確認」は本ファイル **0件＝重複なし** と確認。本項は**既実装 P2 を外部の実在メンテで答え合わせ＝証拠格上げする“書く還流の最軽量型”（第124/126回と同型）**＝第2弾（589-611行）が抽象で述べた「UAリストの鮮度ギャップ」に、今回**“Lightpanda”という名指しの新顔＋denylist が腐る起源（origins#127）＋`bot-report` の当たり再確認**の層を足す。テーマ＝ビート1（直近 B2:124,126・B3:125 からローテーション／bot でも飽和の“自律クローラ JS非実行機序”は避け「UA名簿の鮮度・denylist の極性」へ）。**コードは触っていない。** 採否・実装・QAはDaiya／メイン領分。
+
+### 現象（A一次＝posthog-js CHANGELOG 逐語・証拠格上げ）
+- **posthog-js v1.444.4（2026-11-02・A）逐語**：“Recognize self-declared Lightpanda headless browsers in bot detection.” ＝**生まれたての新ヘッドレスブラウザ Lightpanda を bot UA 検知へ明示追加**。
+  - ＝第18/95回で立てた **P2 の種「`BOT_UA_RE` は固定約10語＝IAB/ABCが毎月更新するのに対し書いた時点で凍結＝新規の名乗りbotを取りこぼす鮮度ギャップ」（598/608行）** を、**業界大手の実在メンテ（新顔を1件足す行為そのもの）が答え合わせした＝証拠格上げ（新発見ではない・誇張しない）**。denylist に「完成」は無く、Lightpanda 追加はその“終わらない餌やり（maintenance treadmill）”の1目盛り。
+- **posthog-js v1.447.7（2026-11-10・A）逐語**：“Warn once in the console, even outside debug mode, when the bot user agent filter drops events.” ／ **v1.451.2（2026-11-18）**：“Stop including the first dropped event's name in the console warning shown when the bot user agent filter drops events.” ＝**bot UAフィルタが“落とした件数”を見せる観測性を足して磨いた**＝**うちが既に持つ `GET /api/attn/bot-report`（黙って消さず除外件数を可視化・915-918行）の設計思想の外部後追い＝第18回の“当たり”の再確認**（GA4は黙って消すだけ）。
+- **Lightpanda とは（lightpanda-io/browser README・A一次・逐語）**：“The headless browser built from scratch for AI agents and automation.” ＝**Zig製の新エンジン（Chromium/WebKitベースでない）・JSは V8 で実行・HTMLは html5ever・HTTPは libcurl**。＝**AIエージェント/自動化向けで、JSを実行する**。
+- **鮮度の正直メモ**：これらは 2026-11 のリリース＝“今月の新作”ではなく、ビート1ローテーションで初めて拾えた積み残しの答え合わせ。Lightpanda の**正確なUA文字列は独立一次で未確認**（Bright Data：Chrome偽装はできない新エンジンと示唆／PostHogが「self-declared」と書く＝自ら名乗る）＝**“汎用トークンで取りこぼす”ことは確か・厳密なUA値は未確認と正直に記す。数字は作らない。**
+
+### 現物との突き合わせ（P2 の UA 層に Lightpanda 級の穴・ただし born 免疫でない点が重要）
+- 第1層UA除外 `BOT_UA_RE`（handoff-demo/app.mjs 19行）＝`/(bot|crawler|spider|scrapy|headlesschrome|puppeteer|playwright|phantomjs|python-requests|selenium)\b|curl\/|wget\//i`。**「lightpanda」も、Lightpanda の名乗りが含むであろうトークンも、この約10語に無い**＝**Lightpanda の名乗りは素通りする**。
+- 決定的な差＝**Lightpanda は JSを実行する（V8）**＝`loku-attn.js` の `tick()`・`collect` を**踏む**＝**非JSのLLMクローラ（GPTBot/ClaudeBot＝第110回 born 免疫）と違い“踏まれる”**＝名簿未登録なら**「人間らしいJS来訪」として本番の因果分母・実測CVR分母に混じる**。これは第2弾（610-611行）の「JS実行エージェンティックブラウザ（Comet/Atlas＝Chromium・住宅IP・普通UA）」の**別クラス**＝Lightpanda は**“自ら名乗る（UA層で足せば捕れる）が、足さねば素通りする・かつ非Chromiumの新エンジン”**。
+- **第3層（挙動＝`suspect_bot`・262/397/449行）は極性非依存ゆえ腐らない**＝名簿で捕れない相手を“やったこと（スクロール0/`active_sec`≒0/全箱一瞬in）”で捕まえる最後の砦＝**Lightpanda 級の JS実行・自称ヘッドレスに対する本命の守り**。うちは既に保有（タグ発火させず隔離）。
+
+### 対策案＝P2 への追加観点（コードは触らない・採否はDaiya／メイン領分・新種P番号なし）
+1. **【UAリスト鮮度・優先 中（第2弾608行の再掲＋根拠強化）】** `BOT_UA_RE`（固定約10語）を**維持されている外部リストの参照 or 定期更新**に寄せ、Lightpanda 級の新顔の取りこぼしを減らす。今回の答え合わせで**「Lightpanda級の新顔は継続的に現れる＝denylist は手を止めた瞬間から腐る（origins#127）」という“なぜ更新が要るか”の根拠が強化**された。
+2. **【極性非依存の第2網を本命に・優先 中】** denylist（UA名簿）は構造的に腐る以上、**根治に近いのは挙動検知（`suspect_bot`）**＝名指しできない“振る舞い”は腐らない。第18回以来「挙動こそ本命」と賭けてきた判断の**“なぜ正しいか”を起源#127（denylist vs allowlist の非対称）が根拠づける**＝**名簿を長くするより挙動層を厚くする方が費用対効果が高い**という優先順位の裏書き。
+3. **【観測性＝うちが先行・優先 低（現状維持の裏書き）】** PostHog の warn-on-drop は**うちの `bot-report` が正しい方向だった裏書き**＝**現状の「黙って消さず件数を見せる」運用を維持**でよい（新規実装不要・“当たり”の確認）。
+
+### 検証方法（番人/メイン領分）
+- ①Lightpanda 相当のUA（自称トークンを含むが `bot|crawler|headless…` を含まない名乗り）で `collect` を叩いた時、現 `BOT_UA_RE` が**素通りさせる**ことの再現（鮮度ギャップの実証）。②その素通り個体が**挙動層 `suspect_bot`（スクロール0/`active_sec`≒0/全箱一瞬in）で隔離されるか**＝「名簿で捕れない相手を振る舞いで捕まえる最後の砦」の実機確認。③隔離個体がタグ発火せず（449行）`bot-report` に件数が載るか（黙って消さない）。※Lightpanda の**正確なUA文字列は実機で UA エコーを取って確定**するのが堅い。
+
+### 根拠URL（A＝実装者一次／S＝業界標準）
+- posthog-js browser CHANGELOG（A一次・逐語DL）: https://raw.githubusercontent.com/PostHog/posthog-js/main/packages/browser/CHANGELOG.md （v1.444.4=2026-11-02／v1.447.7=2026-11-10／v1.451.2=2026-11-18）
+- Lightpanda README（A一次・逐語）: https://raw.githubusercontent.com/lightpanda-io/browser/main/README.md
+- IAB Tech Lab「IAB/ABC International Spiders and Bots List」（S・毎月更新＝denylist の生鮮性・既出600行）: https://iabtechlab.com/software/iababc-international-spiders-and-bots-list/
+- Matomo Tracking Spam Prevention（A・ヘッドレスは UA 偽装に無力＝挙動/IP層が要る・既出）: https://matomo.org/faq/how-to/block-spam-and-bot-traffic-with-tracking-spam-prevention/
+- searchoptimo「Do AI Crawlers Render JavaScript」（A→traced・LLMクローラJS非実行＝born免疫の線引き・既出）: https://searchoptimo.com/blog/do-ai-crawlers-render-javascript
+- 既出参照：P2実装照合表（68行）／P2追加観点 第2弾（589-611行＝UAリスト鮮度/エージェンティックブラウザ）／現物 app.mjs 19行(`BOT_UA_RE`)・262/397/449/915-918行(`suspect_bot`/`bot-report`)／origins.md #127件目（なぜ bot 除外は denylist か＝極性の選択と denylist が腐る理由）
+- 確認日 2026-12-15（目付第127回巡回）
+
+### 優先度
+**UAリスト鮮度＝中**（根拠が「Lightpanda級は継続的に現れる＝denylist は腐る」で強化／ただし主戦場 LINE内 WKWebView の正規客は家庭/キャリア回線で、JS実行ヘッドレスの実混入率は未取得＝数字は作らない）。**挙動層を本命に＝中**（denylist が腐る以上の根治観点）。**観測性＝低**（`bot-report` で既に先行＝現状維持の裏書き）。**新種P番号なし（45〜127継続）＝既実装 P2 への追加観点 第3弾（証拠格上げ＋当たり再確認）**。判断はDaiya。
