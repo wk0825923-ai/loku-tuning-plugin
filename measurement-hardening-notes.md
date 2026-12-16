@@ -3326,3 +3326,41 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 
 ### 優先度
 **UAリスト鮮度＝中**（根拠が「Lightpanda級は継続的に現れる＝denylist は腐る」で強化／ただし主戦場 LINE内 WKWebView の正規客は家庭/キャリア回線で、JS実行ヘッドレスの実混入率は未取得＝数字は作らない）。**挙動層を本命に＝中**（denylist が腐る以上の根治観点）。**観測性＝低**（`bot-report` で既に先行＝現状維持の裏書き）。**新種P番号なし（45〜127継続）＝既実装 P2 への追加観点 第3弾（証拠格上げ＋当たり再確認）**。判断はDaiya。
+
+---
+
+## 追加観点（2026-12-16・目付第128回巡回からの還流）＝ビート3「決断面の移動」＝Google が GBP 店主に「第三者予約プロバイダの個別オフスイッチ(hide)」を提供＝**既設計 P11（決断面surface・W-121a）の答え合わせ（off switch 不在→存在）＋射程の限界の明確化（hide≠remove・AI予約面に届くか不明）**・新種P番号なし（コード無変更）
+
+**前提**：新種は起こさない＝第44回P28以来 **新種なし継続（45〜128）**。追記前に本ファイル全読＝P11（決断面surface＝booking の“着地面”・298-317行）と、その射程（(a)booking に surface タグ／(b)効果台帳を決断面構成でも／(c)off-LP面は推測せず unknown・外部連携は見廻り申し送り）を grep し、「GBP 予約プロバイダのオフスイッチ」「hide≠remove」「AIモード/Ask Maps 予約への射程」「決断面の所有権」は本ファイル **0件＝重複なし** と確認。本項は**既設計 P11 を外部の実在仕様変更で答え合わせする“書く還流の最軽量型”（第124/126/127回と同型）**＝P11本体（298-317行）が述べた「店主が決断面を measurable な面へ寄せ直す」前提の**“店主側の制御レバー”が GBP で実在化（不在→存在）**した層＋その**不完全さ（hide だけ・AI面に届くか不明）**を足す。テーマ＝ビート3（直近 B1:123,127・B2:124,126・B3:125 からローテーション／B3でも第125回 LINE同意簡素化と別facet＝W-121a 直撃の GBP 予約面所有権へ）。**コードは触っていない。** 採否・実装・QAはDaiya／メイン領分。
+
+### 現象（S→traced＝Google公式ヘルプ文面を検索trace・support.google.com 本体はDNS遮断）
+- **Google Business Profile Help「Manage your local business links」（answer 6218037）/「Set up bookings through a provider」（answer 7475773）＝S→traced**：店主は**第三者の予約/問い合わせ/予約（booking/appointment/reservation）プロバイダを1社ずつオフにできる**＝手順「Booking を開く（Maps 上では Edit profile → Booking）→ 外したいプロバイダのスイッチをオフ → Confirm」「後でまたオンに戻せる」。
+  - ＝これは **W-121a「GBP第三者予約の個別 off switch＝不在」（第124回で弱く触れた項）の答え合わせ（不在→存在）**。従来はGoogleサポートが**「外す唯一の道はプロバイダ本体に連絡」**と案内していた（＝店主が自分で切る直接レバーが無かった）。
+- **ただし射程の限界（ここが計測の肝）**：
+  - **hide≠remove**＝同ヘルプが**「Business Profile 設定から第三者予約プロバイダを“手動削除”はできない」**と明記＝このスイッチは**“表示を隠す(hide)”であって“削除(remove)”ではない**（完全削除は別経路＝プロバイダへ削除依頼→5日以内対応義務／未対応なら違反報告）。
+  - **AIモード/Ask Maps 予約への射程は不明**＝2026-12報（ppc.land/searchengineland=B→traced）が**「hide が AI Mode や Ask Maps 経由の予約まで消すかは help ページに記載なし（open question）」**と注記。launch 日・対象国も help ページに記載なし＝**日付/地域は確定させない**。
+- **隣接の鮮度（下段扱い）**：Ask Maps が 2026-11-16 に**beauty/ペット/自動車/住宅修理の予約代行（電話 or オンライン）を追加**（Android Authority=B→traced）＝**Loku主戦場業種（美容/スタジオ）に“AIが本人に代わって予約する面”が一歩前進・ただし予約代行は当面US限定**（W-74/AI予約代行家族の継続）。
+
+### 現物との突き合わせ（P11の面ブラインドは現存／GBP予約は LP非経由＝unknown surface）
+- 成果受け口 `POST /api/attn/booking`（handoff-demo/app.mjs 653-656行）＝`store.bookings.add(d.friend_id)`＝**予約が“起きた”ことは記録するが surface を持たない（P11で既特定・面ブラインド＝現存）**。流入ラベルの唯一の出口は `sourceLabel()`（244-245行）＝`sess.utm?.source || sess.entry_source`。
+- **GBP パネル内の第三者予約（＋Ask Maps のAI予約代行）は LP非経由**＝`collect`/`merge` が走らず friend_id が発行されない or booking と来訪が結びつかない＝**「予約はあるのにLP来訪ゼロ」の乖離**としてしか表に現れない（P11(c)の unknown surface＝watchlist 既記の検知法）。
+- **今回の新事実＝店主が“その面を切る”直接レバー（hide スイッチ）を GBP で持った**＝P11(c)が前提にした「店主が決断面を measurable な面へ寄せ直す」が**実際に可能になった**。だが **hide≠remove＋AI面への射程不明**ゆえ、**「店主がオフにした＝その面の予約は消えた」と単純化できない**＝**unknown surface の予約は“オフ後も残りうる”**。
+
+### 対策案＝P11 への追加観点（コードは触らない・採否はDaiya／メイン領分・新種P番号なし）
+1. **【honest-unknown の根拠を“所有権の現実”で補強・優先 中】** P11(c)「off-LP面は推測せず unknown」は従来“技術の限界”として立てたが、今回**「決断面の所有権がプラットフォーム側にあり、店主の制御レバーが限定的（hide のみ・AI面に届かぬ）」という“所有権の現実”にも根ざす**ことが確定（origins#128）＝**unknown は当面消えない前提で設計を維持**（推測で埋めない鉄則の安全側）。
+2. **【乖離監視の射程拡張・優先 中】** 「予約数 vs LP来訪数の乖離」を店主レポに出せる形にし（P11(b)の効果台帳と同群）、**「導線のCVRが落ちた（LP→LINEが効かなくなった）」と「決断面が隠れた/AI予約面へ移った（GBP/Ask Maps 経由）」を切り分ける**。特に**店主が GBP プロバイダを hide した後も乖離が続く＝AI面へ漏れているサイン**として読む観点を足す。
+3. **【外部連携の同意設計は見廻り申し送り（P11(c)踏襲）】** GBP/予約プロバイダ/AI予約代行を Loku 計測へ実データで結ぶ場合の同意/特商法/景表/個人情報の線引きは**見廻り(lp-mimawari)領分**。本項は計測角度（面の所有権と measurable 性）のみ。
+
+### 検証方法（番人/メイン領分）
+- ①`surface` を持たない（GBP/AI予約代行で LP非経由の）booking を注入した時、効果台帳（cause/change-outcomes）が**「来訪なしの予約」を unknown として正直に見せ、LP来訪ベースの CVR 分母に混ぜない**か（負のテスト）。②「予約数 vs LP来訪数の乖離」が店主レポに出せ、**「導線が効かなくなった」と「決断面が隠れた/AI面へ移った」を切り分けられる**か。③P11/P13/P14（surface/journey/面×価値）境界群と同群で後方互換（surface なし booking が従来件数集計に一致）を確認（1スタジオ目本番化時）。
+
+### 根拠URL（S＝Google公式ヘルプ／B→traced＝2026-12報）
+- Google Business Profile Help「Manage your local business links」（S→traced・hide 手順・remove 不可の明記）: https://support.google.com/business/answer/6218037
+- Google Business Profile Help「Set up bookings through a provider」（S→traced）: https://support.google.com/business/answer/7475773
+- Search Engine Land「Google third-party ordering & booking providers on GBP listings」（B→traced・第三者に接続解除を義務づけ・2026-12）: https://searchengineland.com/google-third-party-ordering-booking-providers-gbp-listings-437571
+- ppc.land「Google hands local businesses the off switch for their booking partners」（B→traced・hide 手順・AI面open question）: https://ppc.land/google-hands-local-businesses-the-off-switch-for-their-booking-partners/
+- 既出参照：P11本体（298-317行＝決断面surface・W-121a）／現物 app.mjs 653-656行(`/api/attn/booking`)・244-245行(`sourceLabel`)／origins.md #128件目（なぜ決断面の“所有権＝足す/消す権利”は非対称か＝auto-inject と off switch の綱引き）
+- 確認日 2026-12-16（目付第128回巡回）
+
+### 優先度
+**honest-unknown 維持＝中**（所有権の現実で根拠補強／unknown を推測で埋めない鉄則の安全側）。**乖離監視の射程拡張＝中**（hide 後も残る漏れ＝AI予約面サインを切り分ける）。**外部連携同意＝見廻り領分**。**新種P番号なし（45〜128継続）＝既設計 P11 への追加観点 第2弾（答え合わせ＝不在→存在＋射程の限界の明確化）**。GBP予約の実比率・乖離の実数・hide後のAI面漏れ・Ask Maps 日本到達は**未取得＝数字は作らない**。判断はDaiya。
