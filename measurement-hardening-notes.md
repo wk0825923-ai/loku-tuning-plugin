@@ -3288,3 +3288,36 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 
 ### 優先度
 **P19処方訂正＝中**（現状 box 約10個で発火はまれだが「黙って落ちる」は欠測した事実すらログに残らない型＝box増/フィールド増で将来顕在化＝データ破損の予防接種。処方は「分割/非keepalive」が正）。**P0前ガード＝低**（同一オリジン維持なら不要）。**同居汚染ガード＝低**（非同居設計で born 免疫・運用規律の明文化）。**新種P番号なし（45〜126継続）＝既存 P19/P0 への追加観点1本（証拠格上げ＋処方訂正）**。判断はDaiya。
+
+---
+
+## 追加の種（2026-12-17・目付第127回巡回からの還流）
+
+**前提**：以下は実装照合表（P0-P3済）・P5〜P35・および既存の全追加観点とは**重複しない**が、**新種P番号は起こさない＝P19（離脱時 `sendBeacon` 堅牢化）/ P0（離脱二段flush）への追加観点「順序づけ(ordering)」facet ＋ P11（決断面surface）/ P2（人起点AIフェッチの需要サイン別ラベル・第123回）への追加観点「AI流入面」**。テーマ＝定点観測 W-126a（posthog-js 離脱送信堅牢化の後続版）の答え合わせ＋ビート3ローテ試行（広告ブロッカー＝既掘り決着済み・Instagram＝井戸枯れゆえ主役化せず）。**コードは触っていない。**
+
+### 【P19／P0 追加観点・新種P番号なし】離脱時に複数ペイロードを積むなら「因果コアを先に送る」順序を固定する＝予算逼迫下の唯一のレバーは submit 順（posthog-js #6210 の答え合わせ）
+
+- **現象（答え合わせ＝W-126aの後続・A一次逐語）**：posthog-js **v1.463.0（2026-12-16・PR #6210）**が **"Send queued analytics events before replay batches on page unload, including when ingestion URLs are rewritten."** を出荷。意味＝第126回で確定した「`sendBeacon`／`fetch(keepalive)` は1ページで同じ ~64KiB の離脱時送信予算を束ねて共有」の**続き**＝**重くてかさばる録画(session replay)を先に送ると予算を食い尽くし、肝心の小さな分析イベント（滞在・視線・CV）が落ちる**→だから**「分析イベントを録画バッチより先に積む」順序づけ**で守る。
+  - 例えると：閉店間際のポストが1つで預かれる総量に上限があり、**分厚いアルバム（録画）を先に突っ込むと一番大事な報告ハガキ（分析）が入らず床に落ちる**→「ハガキを先に、アルバムは後」で投函する。
+- **第126回からの位置づけ（誇張しない）**：第126回は「false を見て拾い直す／予算は共有」まで（＝**量**の話＝証拠格上げ＋処方訂正）。今回 #6210 は「同じ逼迫予算を**どの順で**使うか」＝**順序づけ(ordering)の未マップfacet**。「分割 or 非keepalive（第126回の訂正処方）」＋「重要ペイロードを先に送る（今回）」の**2段で“予算逼迫下の守り”が揃った**。新発見ではなく W-126a 定点の答え合わせ。
+- **現物との突き合わせ（目付が目視）**：現物 `flush()`（index.html 461-476行）が離脱時に送るのは**単一の小さなJSON1本だけ**（`anon_id`＋箱ごとの active_view/engagement/revisits＝465-468行）で、**録画(rrweb/session replay)は非同梱**（grep 0件）。＝**「録画がかさばって分析イベントを押し出す」事故は構造的に起きない＝born免疫**。PostHog が #6210 で守った障害を、Lokuは**“そもそも重い同居荷物を積まない”設計**で最初から回避。
+- **他種との非重複（実装照合の要）**：**P19＝戻り値 false を見て拾い直す（量＝第126回の分割/非keepalive処方）**／**P0＝離脱を visibilitychange+pagehide の二段で送る（どのイベントで送るか）**とは別レイヤー。本追加観点＝**「複数ペイロードを同居させる場合の送る“順番”」**＝P19/P0 家族の順序づけfacet。
+- **対策案＝“維持すべき現行設計”のガード（コード無変更・採否はDaiya/メイン領分・新種P番号なし）**：
+  - **(a) 単一JSON1本の離脱フラッシュを維持する**：現状 flush は因果コア1本のみ＝予算に余裕があり born 免疫。**ノーアクションでよい＝予防の明文化**。
+  - **(b) 将来 flush に複数ペイロード型（録画断片・大量イベント・base64画像等）を足すなら、因果コア（`active_sec`・箱ごと読了）を録画や大物より“先に”submit する順序を固定する**。優先度(priority)はブラウザが付けてくれない（origins #127）＝**submit 順が唯一のレバー**。
+  - **(c) 条件付きborn免疫の境界を明記（第126回teaching(c)）**：この免疫は**「離脱フラッシュに重い同居荷物を積まない間だけ」**。崩れたら #6210 の順序づけが効いてくる。
+- **検証方法（番人/メイン領分・P0/P19境界テスト群で）**：①flush に複数ペイロードを足した仮定で、64KiB到達時に**因果コアが録画/大物より先に届くか**（順序の固定）②静かに落ちた時に**欠測の事実がログに残るか**（#6210 以前は no signal で落ちていた型）③フォールバック二重着信でも単調増加マージ(P1)で巻き戻らないか。
+- **根拠URL（A一次）**：posthog-js browser CHANGELOG（raw・逐語DL）https://raw.githubusercontent.com/PostHog/posthog-js/main/packages/browser/CHANGELOG.md （v1.463.0=PR #6210／2026-12-16）／PR #6210 https://github.com/PostHog/posthog-js/pull/6210 ／既出参照：P19（485-496行）・P0裏書き（182-191行）・origins.md #126件目（予算の束ね）・#127件目（なぜ優先度が無く submit 順が唯一のレバーか）／現物：index.html flush 461-476行・rrweb grep 0件／確認日 2026-12-17。
+- **優先度**：**低**（現状は単一JSON1本で born 免疫＝ノーアクション＝予防の明文化）。**新種P番号なし＝P19/P0 への追加観点「順序づけ」1本（45〜127継続）。コードは触っていない。採否・優先度・実装・QAはDaiya／メイン領分。**
+
+### 【P11／P2 追加観点・新種P番号なし】「AIアシスタント起点」を流入ラベルの一区分として予約する（Plausible が GA4 に続き第2ベンダで「AI Assistants」チャネルを実装＝第123回の証拠格上げ）
+
+- **現象（A一次逐語・第2ベンダ確証）**：OSS計測 **Plausible** が最新 CHANGELOG（Unreleased・raw一次）に **"New \"AI Assistants\" acquisition channel + improved recognized sources database"** を追加＝ChatGPT/Claude/Perplexity/Gemini/Copilot 経由の来訪を**一級の流入チャネル**として束ね、organic search/social 等と横並び比較。GA4 の「AI Assistant」既定チャネル（2026-05-13・既掘り）に続く**第2ベンダ**。
+- **第123回との接続（証拠格上げ・新発見でない）**：第123回で「人起点AIフェッチ（ChatGPT-User/Perplexity-User）＝“今この人が店をAIに訊いた”需要サイン（弾くより正しく分類して読む）」と結論。今回は**その需要を“流入の一級チャネル”として束ねる器**を GA4 に続き Plausible（OSS一次A）も実装＝**AI経由来訪の一級計測が業界標準化**の節目。
+- **現物との突き合わせ**：Lokuの流入ラベルの唯一の出口 `sourceLabel()`（app.mjs 244-247行＝`sess.utm?.source || sess.entry_source`）。AI経由来訪は `entry_source` 空／direct／リファラのみに落ちやすい。
+- **対策案＝設計の余地の記録（コード無変更・採否はDaiya/メイン領分・新種P番号なし）**：
+  - **(a)** `sourceLabel()`／entry 層に「AIアシスタント起点」の粗いラベル区分（例：`ai-assistant`）を**予約する余地**を記録＝決断/流入の起点面が検索→AIへ移っても「どの面から来た実名客か」を取りこぼさない（P11決断面surface／P2人起点需要サインへの追加観点）。
+  - **(b) リファラ消失の注意**：モバイルのAIアプリは `referer` を落とすものが多く**AI経由来訪は構造的に過少計上されやすい**（Matomo等が明記）＝「AIチャネルの数字が小さい＝影響が小さい」と早合点しない。
+- **検証方法（番人/メイン領分）**：本番で「`entry_source` 空／direct が不自然に厚い」偏りが出たら**AI経由の過少計上**を疑う切り分け（実数・精度は本番Loku実データ待ち＝数字は作らない）。
+- **根拠URL（A一次／補強）**：Plausible CHANGELOG（raw・逐語DL）https://raw.githubusercontent.com/plausible/analytics/master/CHANGELOG.md （Unreleased「AI Assistants acquisition channel」）／Plausible「track AI traffic」 https://plausible.io/track-ai-traffic ／Matomo「AI chatbot traffic guide 2026」（リファラ消失・B→traced） https://matomo.org/blog/2026/07/ai-chatbot-traffic-guide-for-web-analytics-in-2026/ ／既出参照：第123回 P2追加観点（人起点AIフェッチ）／現物 app.mjs 244-247行／確認日 2026-12-17。
+- **優先度**：**低**（Plausible分は Unreleased＝未リリース＝業界が器を作り始めた段階。Lokuに今すぐ必須の実装ではない＝流入ラベルの拡張余地の記録）。**新種P番号なし＝P11/P2 への追加観点1本（45〜127継続）。コードは触っていない。採否・優先度・実装・QAはDaiya／メイン領分。**
