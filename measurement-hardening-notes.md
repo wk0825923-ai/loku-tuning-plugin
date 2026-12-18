@@ -3321,3 +3321,35 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 - **検証方法（番人/メイン領分）**：本番で「`entry_source` 空／direct が不自然に厚い」偏りが出たら**AI経由の過少計上**を疑う切り分け（実数・精度は本番Loku実データ待ち＝数字は作らない）。
 - **根拠URL（A一次／補強）**：Plausible CHANGELOG（raw・逐語DL）https://raw.githubusercontent.com/plausible/analytics/master/CHANGELOG.md （Unreleased「AI Assistants acquisition channel」）／Plausible「track AI traffic」 https://plausible.io/track-ai-traffic ／Matomo「AI chatbot traffic guide 2026」（リファラ消失・B→traced） https://matomo.org/blog/2026/07/ai-chatbot-traffic-guide-for-web-analytics-in-2026/ ／既出参照：第123回 P2追加観点（人起点AIフェッチ）／現物 app.mjs 244-247行／確認日 2026-12-17。
 - **優先度**：**低**（Plausible分は Unreleased＝未リリース＝業界が器を作り始めた段階。Lokuに今すぐ必須の実装ではない＝流入ラベルの拡張余地の記録）。**新種P番号なし＝P11/P2 への追加観点1本（45〜127継続）。コードは触っていない。採否・優先度・実装・QAはDaiya／メイン領分。**
+
+
+## 追加観点（2026-12-18・目付第128回巡回からの還流）＝ビート2「計測スクリプトの送信トランスポート内部実装」＝OSS計測 Umami の計測スクリプトが離脱送信に `sendBeacon` を使わず `fetch(keepalive:true)` を“主送信”に据えている＝**P19（第18回の設計図だけの種／離脱 sendBeacon 堅牢化）の第2の実在実装による証拠格上げ**＋クライアント側「送ってから遷移する」順序づけ（Umami holdNavigation）・新種P番号なし（コード無変更）
+
+**前提**：新種は起こさない＝第44回P28以来 **新種なし継続（45〜128）**。追記前に本ファイル全読＝P0〜P29＋P35、および既存の全追加観点（#110 preflight／#126 posthog-js #4140 返り値・分割処方／#127 posthog-js #6210 順序づけ）を grep し、既存 **P19（485-496行＝離脱 sendBeacon の返り値 false→fetch keepalive フォールバック＋ペイロード軽量化）** / **#126（3257-3290＝posthog-js v1.400.0 の答え合わせ＝証拠格上げ＋処方訂正）** / **#127（3294-3311＝posthog-js #6210 の“送る順”）** に論点が集約済みと確認。「Umami」「fetch(keepalive) を主送信」「カスタムヘッダ不可」「応答本文を読む」「holdNavigation」は本ファイル0件＝重複なし。本項は**既存 P19 を“第2の外部実在実装（Umami）”で答え合わせする証拠格上げ（第124回Plausible・第126回posthogと同型＝書く還流の最軽量型）＋「そもそもどの送信手段を選ぶか」という未マップ facet の明文化**。テーマ＝ビート2（録画マスキング118-123飽和・bot自律クローラ123飽和・離脱送信の“機序再発見”飽和を避け「計測スクリプトの送信トランスポート内部実装の別OSS」という別レイヤーへ＝宿題1(a)=第124/126鉱脈の続き）。**コードは触っていない。** 採否・実装・QAはDaiya／メイン領分。
+
+### 現象（答え合わせ＝A一次・raw ソース直読）
+- **Umami tracker `src/tracker/index.ts`（最新 v3.5.1・トラッカーは v3.3.0 で TypeScript 化）**＝送信関数 `send()` は `const res = await fetch(endpoint, { keepalive:true, method:'POST', body: JSON.stringify({type,payload}), headers:{ 'Content-Type':'application/json', 'x-umami-website-id':…, 'x-umami-hostname':…, 'x-umami-cache':… }, credentials })`（509-521行）＝**全送信が `fetch(keepalive)` 一本で `sendBeacon` を一度も使っていない**。送信後 `const data = await res.json(); if(data){ disabled=!!data.disabled; cache=data.cache; }`（524-528行）＝**サーバの応答本文で次挙動（停止/キャッシュ）を変える**。
+- **sendBeacon を外す構造的理由が2つソースから読める**：(1)**カスタムヘッダ**（`x-umami-website-id`/`x-umami-hostname`/`x-umami-cache`）を付けている＝`sendBeacon` は本文の Content-Type しか指定できず**任意リクエストヘッダを貼れない**（MDN・S）。(2)**応答本文を読む**（`disabled`/`cache` フラグ）＝`sendBeacon` は**同期の真偽値しか返さず応答が戻らない**。＝「ヘッダが要る or 応答が要る」SDKは離脱送信から sendBeacon を構造的に外さざるを得ない。
+- **クライアント側の順序づけ（holdNavigation・460-473行）**：同一タブのリンククリックは `e.preventDefault()` →`setTimeout(() => location.href = href)` で「`send()` の keepalive fetch を先に走らせてから遷移」（コメント `// setTimeout lets send() start its keepalive fetch first.`）＝第127回 posthog #6210 の“ペイロードの送る順”の**クライアント起点版（送ってから移動する）**。
+- **誇張しない線引き**：posthog（第126回）は sendBeacon を**残す**（割れたら分割→最後に非keepalive fetch）、Umami は sendBeacon を**外す**（最初から fetch keepalive）＝**両社でやり方は割れる**。共通点は「`sendBeacon` の**見えない真偽値**に頼らず送信の成否を見える化する」志向。＝**新発見でなく W-126a 鉱脈の第2ベンダ裏書き（証拠格上げ）**。
+
+### 現物との突き合わせ（P19の“撃ちっ放し”は現存・ただし現物要件では born 免疫）
+- 離脱フラッシュ `flush()`（index.html 461-476行）＝`try{ navigator.sendBeacon(FLUSH_ENDPOINT, new Blob([flushPayload()],{type:'application/json'})); }catch(e){}`（473行）＝**例外(catch)しか見ず、戻り値も応答も見ない“撃ちっ放し”**（P19現存＝第126回で確認済）。
+- Umami が sendBeacon を外した2理由は現物に**今は当てはまらない**＝(1)現物の離脱ビーコンは**カスタムヘッダ不要**（同一オリジン `/api/attn/collect` へ application/json 1本）(2)**応答不要**（サーバからの停止/サンプリング指示を受け取らない一方向送信）＝**sendBeacon で十分（born 免疫）**。P19 の処方の“向き”として外部実装の実例が2つ揃った（posthog=分割／Umami=fetch切替）。
+
+### 対策案＝P19/P0 への追加観点（コードは触らない・採否はDaiya／メイン領分・新種P番号なし）
+1. **【条件付き born 免疫の境界を明記・優先 低】** 現物が sendBeacon で十分なのは**「離脱ビーコンにヘッダを付けない／サーバ応答を読まない間だけ」**。崩れる瞬間＝(a)**テナント識別やトークンをヘッダで渡す**要件(b)**サーバ側サンプリング/停止フラグをクライアントへ返す**要件。そのどちらかが出たら `sendBeacon` は構造的に不可能＝`fetch(keepalive:true)` へ移すしかない（Umami が実例）。
+2. **【移行時のガード・優先 低〜中】** keepalive fetch へ移す“なら”、**戻り値/応答を無視する“撃ちっ放し”に戻さない**＝`await fetch` の成否/HTTPステータスを見て、落ちた事実を次バッチにピギーバックで1カウント運ぶ（P22 死活監視と同群）。かつ keepalive は sendBeacon と**同じ ~64KiB 予算を共有**（#126）ゆえ「fetch に替えたから予算が別枠」は誤り＝軽量維持は不変。
+3. **【複数ペイロード同居時の順序＝#127 のクライアント版】** 将来 flush で複数回 send する設計になったら、Umami の holdNavigation（送ってから遷移）同様に**因果コアの送信ディスパッチを遷移/他送信より先に**固定する。
+
+### 検証方法（負のテスト・番人/メイン領分・P0/P19/P7〜P28 境界群と同群）
+- ①flush にヘッダ付与 or 応答読みを要した仮定で、`sendBeacon` では実現不可→`fetch(keepalive)` へ移す負のテスト（移行後も戻り値/応答を見ない“撃ちっ放し”に戻らないか）。②keepalive へ替えても ~64KiB 予算が別枠にならないことの再確認（軽量維持）。③同一タブ遷移で「送信ディスパッチ→遷移」の順序が保たれ離脱直前データが落ちないか。④フォールバック/二重着信でも単調増加マージ(P1)で active_sec/box_stats が巻き戻らないか。**数字は実測で出す＝ここで作らない。**
+
+### 根拠URL（A一次）
+- Umami tracker 原典ソース（raw・直読）：https://raw.githubusercontent.com/umami-software/umami/master/src/tracker/index.ts （send() 509-530行・holdNavigation 460-473行・lifecycle visibilitychange+pagehide 752-765行）／版=package.json v3.5.1（https://raw.githubusercontent.com/umami-software/umami/master/package.json ）
+- 機構（sendBeacon は任意リクエストヘッダ不可・同期真偽値のみで応答なし）＝MDN `Navigator.sendBeacon`（S）
+- 既出参照：P19（485-496行）／#110（application/json→preflight）／#126（posthog-js #4140＝返り値・分割処方）／#127（posthog-js #6210＝順序づけ）／origins.md #5（sendBeacon 誕生）・#86（fetchLater）・#126（~64KiB 予算の束ね）・#127（優先度なし=submit順）・#128（なぜ fetch keepalive は sendBeacon と別に要るか＝本巡回で追記）／現物：index.html flush 461-476行・rrweb grep 0件
+- 確認日 2026-12-18（目付第128回巡回）
+
+### 優先度まとめ
+**条件付き免疫の境界明記＝低**（現状はヘッダ/応答不要の同一オリジン小JSON1本で born 免疫＝ノーアクション＝予防の明文化）。**移行時ガード＝低〜中**（将来ヘッダ/応答要件が出た時のみ顕在化）。**新種P番号なし＝P19/P0 への追加観点「送信手段の選択＝fetch(keepalive) を据える第2実在実装＋holdNavigation 順序」1本（45〜128継続）。コードは触っていない。採否・優先度・実装・QAはDaiya／メイン領分。**
