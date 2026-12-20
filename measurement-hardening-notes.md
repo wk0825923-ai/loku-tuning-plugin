@@ -3387,3 +3387,29 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 
 ### 優先度まとめ
 **外部アンカー台帳への“再審査submission”追加＝低〜中**（帰属面が審査ゲートで守られている＝先回りできる＝P28③の素直な実装）。**計測面サイレント差し替えの番犬（ドロップ・トゥ・ゼロの切り分け注記）＝中**（審査の警告窓が無いぶん“黙って”起きる・ゼロ落ちを実需減と誤読すると改善判断を根こそぎ誤らせる）。**正直な天井の明記＝低**（運用規律の明文化）。**新種P番号なし＝P28 への追加観点「審査ゲートの非対称＝帰属面は再審査で守られ計測面だけ無ゲート即時差し替え可」1本（45〜129継続）。コードは触っていない。採否・優先度・実装・QAはDaiya／メイン領分。**
+
+## 追加観点（2026-12-20・目付第130回巡回からの還流）＝ビート2「計測スクリプトの観測“側”内部実装（宿題1(b)）」＝OSS計測 Umami の自作CWV収集ロジック（tracker source v3.5.1 逐語直読・A一次）が実装する「離脱の瞬間に手元の未配信エントリを `takeRecords()` で浚ってから送る」規律＝P0（離脱時フラッシュ）の未マップ象限「送る“直前”に積み残しを確定する」への追加観点・新種P番号なし（45〜130継続）・コード無変更
+
+**前提**：以下は実装照合表（P0-P3済）・P5・P6（max_scroll_pct）・P7・P8・P9〜P18（軸の交差）・P19（離脱sendBeacon返り値→fetch keepalive フォールバック）・…・P28（決断面サイレント破断）とは**重複しない**。新種P番号は起こさない＝**P0 への追加観点1本**（P0＝離脱時フラッシュの“送る仕組み”＝二段発火＋sendBeacon を入れた既実装種に対し、今回は“送る**直前**に手元の未計上分を確定(fold)してから serialize する”という別象限）。**コードは触っていない。** 採否・実装・QA・優先度はDaiya／メイン領分。追記前に本ファイル全読＋`takeRecords`/`積み残`/`最後のtick`/`trailing`/`flush前` をgrepし未マップを確認（line 2583=`location.replace`でflush丸ごと落ちる＝別facet／line 3216=getBoundingClientRect ポーリングのreflux/jank＝別facet）。
+
+### 【P0 への追加観点・第130回巡回（2026-12-20）／離脱 flush は直近 tick() スナップショットを送るだけで「最後の tick() から離脱までの未 tick 分（最大1 TICK=200ms の active_sec＋その窓の箱 in-view 遷移）」を取りこぼす＝Umami の離脱時 `takeRecords()`（手元を浚ってから送る）の自前tick版を flush() 冒頭に1回置く】新種P番号なし
+
+- **現象（A一次＝実装者ソース逐語＋現物grep・2026-12-20確認）**：OSS計測 Umami のトラッカー原典 `src/tracker/index.ts`（現行master＝package v3.5.1）の CWV 収集は、離脱トリガ（`visibilitychange(hidden)`＋`pagehide`＋`prerenderingchange`・いずれも capture）で `sendPerformance()` を呼び、**その内部で `computeInp()`→`inpObserver.takeRecords()`（687-692行）＝「ブラウザが記録済みだが、まだ非同期コールバックに渡していない操作エントリ」を同期で引き出して確定してから** `send()` する（753-764行）。＝**「送る直前に、まだ手元に溜まっていてレジに回っていない伝票を全部かき集めてから清算する」**規律。
+  - **現物の抜け（index.html・目付grep）**：Loku の `flush()`（461-476行）は `flushPayload()`（465-467行）＝**直近 `tick()`（342-367行）が書いた `totalActive`／箱カウンタのスナップショットをそのまま sendBeacon で送る**だけ。`tick()` は `setTimeout(tick,TICK)`（367行・TICK=200ms・289行）で回るが、**離脱（hidden）で `flush()` は即走る一方、保留中の次 `tick()` は背景タブのタイマー凍結で二度と走らない**（WKWebView の JS 完全凍結＝既マップ）。＝**最後の `tick()` から離脱までの最大 200ms ぶんの `active_sec` と、その窓で初めて視界に入った箱の `revisits`/`activeView` が離脱ペイロードに乗らない**（＝“未 tick 分の積み残し”）。
+  - **非重複（実装照合の要）**：**P0＝離脱時フラッシュの“送る仕組み”（visibilitychange+pagehide の二段発火＋sendBeacon・実装済✅）**／**P12＝可視復帰時に dt をクランプ（戻ってきた時に隠れていた秒を混入させない＝“時計の精度”）**／**P19＝sendBeacon が false を返したら fetch keepalive（“送信の成否の回収”）**。今回の追加観点＝**“送る**直前**に、まだ `tick()` に畳まれていない末尾スライスを一度だけ確定(fold)してから serialize する”（計上の完全性）**＝P0/P12/P19 のいずれとも別レイヤー。P12 は「隠れていた秒を**入れない**」＝過大計上の防止／今回は「実際に起きた末尾の滞在/視認を**落とさない**」＝過小計上の防止＝**符号が逆の別象限**。line 2583（`location.replace` で flush 自体が落ちる）とも別（あちらは flush 不発・こちらは flush は走るが中身が末尾分欠け）。
+
+- **対策案（コードは触らない・採否はDaiya／メイン領分・新種P番号なし）**：
+  - **(a)【flush() 冒頭に“末尾スライス確定”を1回置く】** `flush()` が `flushPayload()` を呼ぶ前に、**最後の `tick()` 以降の経過分（`now - lastTick` ぶんの `active_sec` と、現在の `getBoundingClientRect()` による箱 in-view 状態）を一度だけ畳み込む**（＝tick() の計上ロジックの“末尾1回版”を flush 直前に同期実行）。Umami の `takeRecords()`＝「非同期コールバックの次の一巡を待たず、手元の未配信分を同期で引き出す」の自前tick版。
+  - **(b)【二重計上を避けるガード】** 末尾スライス確定は**離脱往復で1回だけ**（`flush()` は既に 800ms デバウンス済・476行）＝二段発火(visibilitychange→pagehide)で末尾 fold が二度走らないよう、`lastTick` を fold 時に更新して冪等に保つ（受け口は単調増加マージ P1 なので多重送信自体は巻き戻らないが、末尾 fold の二重加算だけは送信前に閉じる）。
+  - **(c)【正直な天井＝量は小さい】** 取りこぼし量は**最大1 TICK=200ms ぶん**＝セッション全体では小さい。ただし**“CTAまでスクロールして離脱した＝最も関心が高い瞬間”で起きやすい**（離脱＝tick 間隔の途中で起きるのが常）ため、**取りこぼす方向に系統的バイアス（優良導線＝LINE へ進む直前の群の過小評価）**。数字は作らない（実損失量＝未取得で空欄・実測で出す）。
+
+- **検証方法（負のテスト・番人/メイン領分）**：①**「箱Xにスクロールで入った直後（次 tick() の前）に即 `visibilitychange:hidden`」を E2E で起こし、離脱ペイロードの `boxes[X].revisits`/`active_view` と `active_sec` に末尾スライスが含まれるか**（現状は含まれない＝回帰の基準）。②二段発火（visibilitychange→pagehide）で末尾 fold が二重加算されないか（冪等テスト）。③背景タブ凍結の実機（iOS/LINE内WKWebView）で、タブ切替直前の末尾 200ms が計上されるか。P0/P12/P19 の境界群と同時に、1スタジオ目本番化時に。
+
+- **根拠URL（A一次＝実装者ソース逐語／確認日 2026-12-20）**：
+  - Umami tracker source（`sendPerformance()`/`computeInp()`/`takeRecords()` 687-692・753-764行・離脱トリガ3種 capture）：https://raw.githubusercontent.com/umami-software/umami/master/src/tracker/index.ts
+  - Umami 公式docs「Monitor Core Web Vitals」（S・CWVは v3.1.0 新機能）：https://docs.umami.is/docs/guides/monitor-web-vitals
+  - origins.md #130（なぜ PerformanceObserver に `buffered:true`＝過去を遡る と `takeRecords()`＝手元を浚う の2つの逃げ道が要るか＝観測者は被観測の両端に居合わせられない）
+  - 現物：index.html `flush()`461-476・`flushPayload()`465-467・`tick()`342-367・`setTimeout(tick,TICK)`367・TICK=200ms(289行)／既出参照：P0（二段発火＋sendBeacon・実装済）・P12（可視復帰の時計クランプ）・P19（sendBeacon返り値→fetch keepalive）
+
+### 優先度まとめ
+**flush() 冒頭の“末尾スライス確定(fold)”＝低〜中**（取りこぼし量は最大1 TICK=200ms＝量は小／ただし離脱直前＝最も関心が高い瞬間で起きやすく、優良導線を系統的に過小評価する＝影響の“質”が悪い・実装は軽い）。**二重計上ガード＝付随（必須）**。**正直な天井の明記＝低**（運用規律）。**新種P番号なし＝P0 への追加観点「離脱 flush の“送る直前の積み残し確定”＝Umami takeRecords の自前tick版」1本（45〜130継続）。コードは触っていない。採否・優先度・実装・QAはDaiya／メイン領分。**
