@@ -3437,3 +3437,35 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 - **⚠️見廻り(lp-mimawari)へ申し送り**：第35回GPC申し送りの格上げ＝(a)加州AB566（2027-01までに全ブラウザGPC搭載義務化）の進捗、(b)実名×視線×因果の内部計測が“売却・共有”に当たるか、(c)CCPA/CPRA＋コロラド/コネチカット等の「GPC尊重」州法要求。WebKit搭載で「約5か月後」の警報が現実化。
 - **⚠️番人(qa-auditor)へ申し送り**：上の検証方法①〜③（とくに**アプリ内ブラウザ経由の `Sec-GPC:1` を黙って落とさない負テスト**）を P21 テスト群に追加。
 - **位置づけ（テーマローテーション＝第130回(ビート2/P0 CWV takeRecords)からローテ・直近B2が4回=124/126/128/130ゆえビート1へ）**：ビート1「計測精度の敵」の外縁＝プライバシー信号 GPC の主戦場到達。**第35回(CNAME/GPC・P3/P5/P21追加観点)の“予測/準備どまり”の種が、実在実装の出現で答え合わせ＝昇格**（第124/126/128/130 で確立した「予測/設計図どまりの既掘き facet に実在実装が出たら＝答え合わせ＝証拠格上げ・誇張せず明記」規律を、送信/観測でなく“プライバシー信号”レイヤーで適用）。起源掘り=origins.md #131（なぜアプリ内ブラウザのGPCは per-app 手動・既定OFFか＝アプリ内ブラウザには利用者の意思を預かるUIが無くOSは拒否の有無を知りようがない＝#120名乗りの真正性・#123 robots.txt適用範囲と別軸「意思がアプリ↔Web境界を越えられるか」）。数字は作らない（GPC率・日本到達・LINEが per-app でONにするか＝未取得で空欄）。コード無変更＝実装とQAはメイン領分。
+
+---
+
+## 【P20 追加観点・第132回巡回 2026-12-22】"交差 ≠ 実際に見られた"＝getBoundingClientRect ベタ読みの `coverage>=0.5` は幾何矩形到達どまりで、遮蔽/透明の箱も可視と数える（新種P番号を起こさない）
+
+**前提**：以下は**新規P番号を起こさない**。ビート2（観測機構＝"可視"の読み方）単軸で、宿題 W-130a（Umami の観測側 observer 方式）を答え合わせした副産物として、既存の **P20（`COVER_GATE=0.5`＝MRC/IABビューアビリティ50%×1秒の現物根拠・第20回）** の未精緻facet＝「可視判定が幾何学的交差どまりで"実際に見られた（非遮蔽・不透明）"を保証しない」上限を1点だけ精緻化する注記。P6（max_scroll_pct＝どこまでスクロールしたか）・P12（可視復帰の時計＝隠れ秒のdt）とは別レイヤー（本件は"矩形が視界に入った＝見た、と数える前提"の精緻化）。**コードは触っていない。**
+
+- **現象**：`index.html` の `tick()`（342行・`TICK=200`ms間隔）が毎回、全箱で `var r=b.el.getBoundingClientRect()`（353行）→ 視界との重なり `coverage=interH/(Math.min(r.height,vh)||1)`（355-356行）→ `var nowIn=coverage>=COVER_GATE`（357行・`COVER_GATE=0.5`＝289行）で可視判定。これは幾何学的に「箱の矩形が viewport 矩形に0.5以上重なったか」だけを見ており、**(1) 他要素による遮蔽（sticky header・クッキー同意バナー・モーダル/オーバーレイが箱を覆う）、(2) CSS による不可視化（`opacity:0`・`visibility:hidden`・`transform`・`filter`）を一切考慮しない**。→ 覆われた/透明な箱でも、矩形さえ視界に入れば `nowIn=true` となり、active_sec と engagement（読了率）に積まれうる（例えると：棚の前に立て看板が被さって商品が見えないのに「お客はこの棚の前に0.5秒以上立った＝この商品に興味あり」と記録してしまう）。
+
+- **現物確認（当たり＝過剰批判しない・既に堅い部分を切り分け）**：(1) `coverage` の幾何計算**自体は同期で正確**＝"矩形がどれだけ重なったか"は正しく出ている＝機能バグではない。(2) 可視ゲート（`document.visibilityState==='visible' && hasFocus`・346行）＋25秒無操作ゲート（347行）＋低速スクロールゲート＋中央ゾーン（`ZONE_LO=0.12`/`ZONE_HI=0.90`・289行）の4ゲートで"裏タブ/放置/高速素通り/画面端かすり"は既に弾いている＝**残る穴は「前面・低速・中央で、しかし遮蔽/透明ゆえ実際には見えていない箱」に限定**＝大穴ではなく"見た前提"の精緻化。
+
+- **根拠URL**：
+  - W3C Intersection Observer 仕様（S一次） https://www.w3.org/TR/intersection-observer/ ＝可視性計算は "computationally intensive"・threshold 配列で段階通知。
+  - IntersectionObserver v2 `isVisible`（S→traced・web.dev／本環境 web.dev・MDN は DNS遮断ゆえ WebSearch snippet 逐語trace） https://web.dev/articles/intersectionobserver-v2 ＝**v1 は遮蔽や CSS 変形を検知不能・「交差は要素が見えたことを示さない」。v2 で `isVisible` が追加されたが仕様上 false negative を許容（本当に見えていても false になりうる）**。
+  - IntersectionObserver = reflow なしの getBoundingClientRect（A・実装者 dev.to/toruskit） https://dev.to/toruskit/how-to-get-element-bounds-without-forcing-a-reflow-65i ＝IOコールバックは非同期ゆえ `entry.boundingClientRect` が読取時点のスクロール位置とズレうる。
+  - Umami tracker 原典 raw直読（A一次・本セッション） https://raw.githubusercontent.com/umami-software/umami/master/src/tracker/index.ts ＝OSS定番pageview計測は observer が PerformanceObserver(Web Vitals) だけ＝**要素可視を測るモデルが無い**＝Loku の箱別視線に対応する OSS 観測コードは存在しない（井戸が別＝heatmap/LPO 層）。
+  - Plausible 0.4.5 ResizeObserver 化（A・W-124確定・2026-05-05） https://github.com/plausible/tracker ＝業界は幾何読取を polling→observer へ移す潮流。
+
+- **対策案（コードは触らない・採否と優先度はDaiya/メイン領分）**：
+  - **(a)【本線＝安く効く】読了率(engagement)の"意味"を「視界矩形到達」と正直に明示する**：ドキュメント/店主向け説明で「読了率＝その箱が画面の50%以上に入り、低速・前面・中央で滞在した時間の指標。遮蔽や透明での"実際に見えたか"までは保証しない」と定義を一段おろす。→ **"網膜到達"と誤読させない**のが最優先で、これは1行の定義精緻化＝コード不要・最も安い。
+  - **(b)【将来のリファイン候補・精度ではない】observer への機構移行**：もし将来 per-tick の getBoundingClientRect 読取の CPU/電池コストを下げたくなったら、IntersectionObserver で"交差の enter/exit＋intersectionRatio"を取り、tick ループは dwell秒の積算に専念させる（Plausible の polling→ResizeObserver 移行に倣う）。**ただし精度改善ではなく CPU/電池のリファイン**＝遮蔽盲点は IO v1 では直らず（v2 `isVisible` でも不完全）・IO非同期ゆえ位置がズレうる＝"丸ごと置換"は不可、幾何読取だけの置換。緊急でない。
+  - **(c)【遮蔽を本気で見るなら最先端でも不完全】**：IntersectionObserver v2 `isVisible` が遮蔽/CSS変形を一応見るが仕様上 false negative を許容＝「本当に見えていても見えていないと数える」逆振れが起きうる＝**遮蔽検知は業界最先端でも天井がある**。だから Loku で遮蔽を完全に潰すより、(a) の定義明示＋(d) の負テストで"既知の上限"として扱うのが現実的。
+
+- **検証方法**：実機E2E（メイン領分・1スタジオ目本番化時・P7〜P19 等の境界テスト群と同じ回で）。①**遮蔽負テスト**＝sticky header/クッキー同意バナー/オーバーレイで箱を覆った状態で、その箱が engagement(読了率)に乗らない（or 現状は乗る＝"既知の業界共通上限"であることを明示的に記録）。②`opacity:0`/`visibility:hidden` の箱が engagement に乗らないこと。③主戦場 LINE内WKWebView で N 箱を 200ms 周期で getBoundingClientRect ベタ読みした時の強制レイアウト/long-task の発生量（機構移行(b)の要否判断材料・数字はメインが測る＝目付は作らない）。④①②が IntersectionObserver v1 でも検知不能＝API選択では越えられない天井であることの確認。
+
+- **優先度**：**低**。遮蔽/透明の誤計上は、4ゲートで最悪ケースを既に絞った上の"見た前提"の精緻化で、しかも遮蔽検知は IO v2 でも仕様上不完全＝**"直す"より"読了率は『視界矩形到達』であって『網膜到達』ではない"と定義を正直に明示する**のが筋（(a) が本線）。機構の observer 移行(b)は CPU/電池のリファインで精度改善ではない＝緊急でない。判断はDaiya。
+
+- **非重複（実装照合の要）**：**新種P番号なし**。P20（`COVER_GATE=0.5`＝ビューアビリティ閾値の現物根拠）に「閾値を満たしても遮蔽/透明なら"実際には見えていない"＝交差≠網膜到達」の未精緻facet を1点足すのみ。P6（max_scroll_pct＝どこまでスクロールしたか＝到達距離）・P12（可視復帰の時計＝隠れ秒のdt＝時間精度）とは別レイヤー（本件は"矩形が視界に入った＝見た、と数える前提"そのもの）。W-130a 答え合わせ（Umami＝要素可視observer無し）で"盗む相手は OSS定番pageviewでなく IntersectionObserver canonical＋Plausible ResizeObserver"と比較軸を確定した副産物。45〜132 新種なし継続。**コードは触っていない。**
+
+- **⚠️番人(qa-auditor)へ申し送り**：上の検証方法①〜④（とくに**遮蔽負テスト＝覆われた箱/透明な箱を"読了"に数えない**、および"IO v1 でも検知不能＝天井"の明示）を P20/engagement テスト群に追加。
+- **⚠️物見(intel-scout)へ申し送り**：OSS定番pageview計測(Umami/Plausible 素)は「Web Vitals＋scroll depth%」止まりで"どの要素が見られたか"は測らない＝heatmap/LPO(Clarity/Hotjar)の領分という役割分担。＋AI Assistant チャネルの一級化(GA4/Plausible/Clarity/Matomo 横断・referrer/UTM のサーバ側分類)。
+- **位置づけ（テーマローテーション）**：第131回(ビート1/GPC)からローテし、宿題 W-130a(ビート2/OSS観測機構)を消化。起源掘り=origins.md #132（なぜ IntersectionObserver はわざわざ作られたか＝getBoundingClientRect をスクロールごとに同期で呼ぶ強制リフローを、非同期・バッチの"交差通知"に置換する発明／P20 で掘った MRC/IABビューアビリティの"閾値で見られたかを数える"思想の技術史的な続き）。数字は作らない。コード無変更＝実装とQAはメイン領分。
