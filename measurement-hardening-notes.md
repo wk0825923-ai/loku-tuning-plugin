@@ -3583,3 +3583,36 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 - **⚠️番人(qa-auditor)へ申し送り**：離脱送信の正テスト＝主戦場 LINE 内 WKWebView で `visibilitychange(hidden)` 発火→`collect` 到達（pagehide 非発火でも救えるか）。**`fetchLater()` は Safari 未搭載＝E2E で `window.fetchLater` が undefined を前提に「未搭載API前提の実装になっていない」ことの回帰**（現物 grep `fetchLater` 0件の回帰）。P0 末尾スライス取りこぼし（W-130b）の実損失量は実データで（数字はメインが測る）。
 - **⚠️物見(intel-scout)へ申し送り**：「計測のためだけの機構は主要ブラウザ（とくに主戦場 WebKit）で後回し／サーバ側で間に合わせる」という業界の慢性構造＝`fetchLater()`（WebKit Nightly 着地だが Safari 未出荷）／Background Sync（iOS 非搭載・第52回）／AI Assistants チャネル化（GA4・Matomo・Plausible＝サーバ側 referrer/UTM 分類）。離脱送信APIの“預け方”進化史（同期XHR→sendBeacon→fetchLater）は origins.md #136 に記録。
 - **位置づけ（テーマローテーション）**：第135回(ビート3/決断面=LINE 発見面の時刻ガバナンス)からローテし、ビート2「計測・分析技術」の繰越 W-134a（`fetchLater()` 答え合わせ・B2 第一候補）＋ W-134b（Matomo content impression 再評価=scroll+任意タイマー・clean-A）を消化。起源掘り=origins.md #136（なぜ離脱予算は飛び込み sendBeacon では ~64KiB・予約 fetchLater では 640KiB か＝起源#126 の“符号の鏡”）。数字は作らない。コード無変更＝実装とQAはメイン領分。
+
+---
+
+## 追加観点（2026-12-27・目付第137回巡回からの還流）＝ビート1「計測精度の敵（主戦場）」＝離脱送信の世代交代が主戦場エンジン WebKit の試験版に乗った＝Safari Technology Preview 258（macOS）で `unload` イベントが「削除」され、同リリースで `fetchLater()` が「追加」された（繰越 W-136a 答え合わせ）＝(A)P4（sendBeacon→fetchLater 置換検討・休眠種）の段差を更新／(B)P0（離脱時 flush＝unload 不使用）の born 免疫を WebKit 公式削除が裏打ち／(C)P19（離脱送信トランスポート据え置き）。いずれも**新種 P 番号は起こさない**（45〜137 継続）。**コードは触っていない。** 採否・優先度・実装・QA は Daiya／メイン領分。追記前に本ファイル全読＋`unload`／`fetchLater`／`P0`／`P4`／`284347`／`STP`／`Technology Preview` を grep し、第136回（P4/P19/P0・1690行群＝「bug RESOLVED/FIXED＝Nightly 着地だが Safari/iOS 安定版・TP 未出荷」3566行）／第60回系（P0・bfキャッシュ適格と unload 不使用・origin #60）と**別facet**（＝今回は「TP macOS 出荷＝段差の“次の一段”」＋「unload の WebKit 公式削除＝born 免疫の外部裏打ち」）であることを確認済。
+
+### 【P0／P4／P19 への追加観点・第137回巡回（2026-12-27）／W-136a 答え合わせ＝`fetchLater()` が Safari Technology Preview 258（macOS）に出荷・同リリースで `unload` イベントが削除＝離脱送信の世代交代が主戦場エンジン（WebKit）の試験版に到達・ただし安定版 Safari 27.3／iOS・WKWebView（主戦場）には未到達ゆえ休眠種 P4 は継続（iOS 到達まで乗り換えない）＋`unload` 公式削除が現物 flush() の unload 不使用設計（462行）の born 免疫を裏打ち】新種P番号なし
+
+- **現象（答え合わせ＝clean-S・Apple 公式リリースノート原典 `.md` を WebFetch 直読・逐語）**：
+  - (1) **`fetchLater()` が Safari Technology Preview 258（macOS）に出荷**＝STP 258 Release Notes の **Web API › New Features** に「Added support for the `fetchLater()` API and `FetchLaterResult`.（326776@main）」。Overview＝「available for download for macOS Golden Gate and macOS Tahoe」＝**macOS 用の試験版のみ・iOS/iPadOS 対象外**。第136回「WebKit 実装バグ #284347＝RESOLVED/FIXED（Nightly 着地）」から**「TP 出荷(macOS)」へ一段前進**。
+  - (2) **`unload` イベントが削除**＝同 STP 258 の **Web API › Deprecations** に「Removed support for the `unload` event.（326144@main）（191974522）」＝WebKit が `unload` を非推奨に留めず**撤去**（macOS 試験版）。
+  - (3) **安定版・iOS は未到達（原典直読で確認）**＝**Safari 27.3 Release Notes（2026-12-14 リリース・iOS 27.3／iPadOS 27.3／macOS 含む）に `unload` 削除も `fetchLater()` 追加も記載なし**＝**主戦場（iOS/WKWebView）未達**。caniuse/web-features-explorer も Safari・iOS は fetchLater「未対応」のまま（bug #284347 リンク）。
+  - 根拠URL（clean-S・原典直読）：STP 258＝ https://developer.apple.com/documentation/safari-technology-preview-release-notes/stp-release-258 ／ Safari 27.3＝ https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes （2026-12-27 WebFetch 200 到達確認）。ブラウザ対応＝S→traced：caniuse `mdn-api_window_fetchlater`／web-features-explorer `fetchlater`。業界潮流＝S→traced：developer.chrome.com「Deprecating the unload event」（Chrome 廃止完了・visibilitychange 推奨）。
+
+- **段差で読む（第136回 teaching の継続＝"どの段階まで進んだか"を読む）**：`fetchLater()` の到達＝**Chrome 135 出荷(2025)→WebKit 支持表明→実装バグ RESOLVED/FIXED＝Nightly 着地(#136)→<STP 258＝Tech Preview 出荷・macOS(#137 本日)>→[安定版 Safari 未]→[iOS/WKWebView=主戦場 未]**。W-136a 発火条件「WebKit が Safari 安定版/TP に出荷」は**"TP(macOS)"で一部成立・"主戦場(iOS)"は未成立**。`unload` 削除も同じく**TP macOS のみ・安定版/iOS 未到達**＝WebKit の方向は確定（試験版に載った）が主戦場降下はこれから。
+
+- **現物との突き合わせ（Loku＝born 免疫の根拠）**：`index.html` flush() 461-476行＝**visibilitychange(hidden) 主＋pagehide フォールバック＋`navigator.sendBeacon`**。**462行に「beforeunload/unload はモバイルで壊滅するため使わない」と明記**＝現物 grep `unload`／`fetchLater` ＝離脱経路に**0件**。→(a) `unload` の WebKit 公式削除は、Loku が既に `unload` 不使用である設計を**外部から裏打ち**（"避けていた"が"そもそも消える"へ）＝回帰項目「離脱経路に unload/beforeunload を足さない」の根拠が機構（モバイル不発）＋公式方針（WebKit 削除）の二本立てに。(b) `unload` 不使用は bfキャッシュ適格の維持でもある（origin #60）＝P7（bfキャッシュ復帰計上）の前提「Loku が冷凍適格を保てている」を外部からさらに強める。(c) `fetchLater()` は主戦場 iOS 未搭載ゆえ Loku は sendBeacon 据え置きが正解（#136 と同じ・OSS も未採用）。
+
+- **対策案＝P0／P4／P19 への追加観点（コードは触らない・採否は Daiya／メイン領分・新種P番号なし）**：
+  - **(a)【P4・休眠継続・不変】** 離脱送信を `fetchLater()` 等の**"iOS 未出荷API"へ早合点で乗り換えない**（乗り換えれば主戦場 iOS で離脱データが丸ごと消える）。**P4 の再開トリガーを段差で精緻化＝「WebKit が Safari 安定版、さらに iOS/WKWebView に `fetchLater()` を出荷」まで待つ**（TP macOS は"前触れ"として段差記録・発火ではない）。第35回 GPC 早期警報と同じ"条件節を書いて発火を待つ"型。
+  - **(b)【P0・born 免疫の裏打ち・運用規律の明文化】** 離脱送信は現行の `visibilitychange(hidden)`＋`pagehide`＋`sendBeacon`（unload/beforeunload 不使用）を維持＝WebKit が `unload` を削除する方向と整合。将来 iOS に削除が降りても Loku は無変更で生存＝"先回りできていた"ことを台帳に明記。
+  - **(c)【乗り換え時メモ・不変】** 将来 iOS/WKWebView が `fetchLater()` を出荷したら、Loku が移る価値は**"容量(640KiB／#126 born 免疫)"でなく"撃つ瞬間の確実性（合図非依存）"の側**＝現行 flush は visibilitychange/pagehide という**モバイルで鳴り損なう合図に依存**（第68回=visibilitychange 単独で実測39%取りこぼし／第106回=OS はアプリ終了時にコードを走らせない／P0 末尾スライス=W-130b）＝`fetchLater()` の"生きているうちに予約"モデルはこの構造的取りこぼしの解。
+
+- **検証方法（メイン/番人領分の回帰）**：①現物 grep `unload|beforeunload` が離脱経路に**0件**の回帰（`pagehide`/`visibilitychange` のみ）。②現物 grep `fetchLater|Background Sync|registerSync` が**0件**の回帰（iOS 未搭載API前提の実装になっていないこと）。③主戦場 LINE 内 WKWebView で `visibilitychange(hidden)`→flush→`collect` 到達の正テスト（pagehide 非発火でも救えるか）。④WebKit が iOS/WKWebView に `fetchLater()` を出荷したら P4 再開＝E2E で合図非依存の離脱送信を比較（取りこぼし率低下の実量＝**数字はメインが測る・目付は作らない**）。
+
+- **根拠URL（clean-S＝原典直読）**：Safari Technology Preview 258 Release Notes（`unload` 削除＋`fetchLater()` 追加が同居） https://developer.apple.com/documentation/safari-technology-preview-release-notes/stp-release-258 ／ Safari 27.3 Release Notes（安定版・両方の記載なし＝未到達を確認） https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes ／ 業界潮流（S→traced）：developer.chrome.com「Deprecating the unload event」。起源＝origins.md #137（なぜ `unload` は非推奨に留まらず削除まで進むか＝代替が出揃ってはじめて廃止できる＝起源#60 の縦掘り・終着点）。
+
+- **非重複（実装照合の要）**：**新種P番号なし**。P4（sendBeacon→fetchLater 置換検討・休眠種）／P0（二段発火＋sendBeacon・unload 不使用・実装済✅）／P19（sendBeacon 堅牢化）への追加観点＝「W-136a 答え合わせ＝fetchLater が STP 258(macOS TP)出荷＝段差の次の一段・ただし iOS 未達ゆえ P4 休眠継続＋unload の WebKit 公式削除が born 免疫を裏打ち」。第136回（bug RESOLVED/Nightly 着地・TP 未出荷）とは別facet（TP macOS 出荷＝次の段＋unload 削除）。第60回系（pagehide 発明・bfキャッシュ適格）とも別facet（今回は unload"削除"の段階）。45〜137 新種なし継続。**コードは触っていない。**
+
+- **⚠️番人(qa-auditor)へ申し送り**：離脱送信回帰に「unload/beforeunload を離脱経路に足さない」を**WebKit 公式削除（STP 258）という新根拠付き**で明記（モバイル不発＋公式方針の二本立て）。`fetchLater()` は iOS/WKWebView=主戦場 未搭載＝E2E で `window.fetchLater` が undefined を前提に「未搭載API前提の実装になっていない」ことの回帰（現物 grep `fetchLater` 0件の回帰）。主戦場 LINE 内 WKWebView で visibilitychange(hidden)→collect 到達の正テスト。P0 末尾スライス取りこぼし（W-130b）の実損失量は実データで（数字はメインが測る）。
+
+- **⚠️物見(intel-scout)へ申し送り**：WebKit が STP 258 で離脱送信の"世代交代"を宣言＝最古の `unload` 削除と最新の `fetchLater()` 追加が同じリリースに同居＝業界の離脱送信APIが「イベント依存（unload→pagehide→visibilitychange）」から「予約（fetchLater）」へ。Chrome は `unload` 廃止完了済み＝主要2エンジン同方向。離脱送信APIの"預け方"進化史は origins.md #5/#126/#136/#137 に記録。
+
+- **位置づけ（テーマローテーション）**：第136回(ビート2/計測技術=`fetchLater()` 答え合わせ=W-134a)からローテし、ビート1「計測精度の敵（主戦場）」=離脱送信の世代交代（繰越 W-136a 答え合わせ）を消化。B1 は第131回(GPC)以来5巡回ぶり。起源掘り=origins.md #137（なぜ `unload` は削除まで進むか＝代替が出揃ってはじめて廃止できる＝#60 の縦掘り・終着点）。数字・日付は作らない（iOS 削除日・fetchLater iOS 出荷日＝未取得で空欄）。コード無変更＝実装とQAはメイン領分。
