@@ -3616,3 +3616,27 @@ Safari 27（正式版・2026-09中旬出荷）に **Apple純正のMCPサーバ�
 - **⚠️物見(intel-scout)へ申し送り**：WebKit が STP 258 で離脱送信の"世代交代"を宣言＝最古の `unload` 削除と最新の `fetchLater()` 追加が同じリリースに同居＝業界の離脱送信APIが「イベント依存（unload→pagehide→visibilitychange）」から「予約（fetchLater）」へ。Chrome は `unload` 廃止完了済み＝主要2エンジン同方向。離脱送信APIの"預け方"進化史は origins.md #5/#126/#136/#137 に記録。
 
 - **位置づけ（テーマローテーション）**：第136回(ビート2/計測技術=`fetchLater()` 答え合わせ=W-134a)からローテし、ビート1「計測精度の敵（主戦場）」=離脱送信の世代交代（繰越 W-136a 答え合わせ）を消化。B1 は第131回(GPC)以来5巡回ぶり。起源掘り=origins.md #137（なぜ `unload` は削除まで進むか＝代替が出揃ってはじめて廃止できる＝#60 の縦掘り・終着点）。数字・日付は作らない（iOS 削除日・fetchLater iOS 出荷日＝未取得で空欄）。コード無変更＝実装とQAはメイン領分。
+
+## 追加観点（2026-12-28・目付第138回巡回からの還流）＝ビート3「決断面の移動」＝第23回(ai_answer)・第4弾(RwG/gbp_rwg/母数欠落)の“答え合わせ＝証拠格上げ”＝「夏に全米展開」と早期警報した AI予約代行が Loku 主戦場=日本に着地＋施術系+AI自動電話の米国出荷(既定オプトイン)＝新種P番号なし（コード無変更）
+
+**前提**：以下は**新規P番号を起こさない**。既存の P11（決断面 surface）・P5（reach_path）・第2弾(`ai_answer`)・第3弾(`ig_dm`)・**第4弾(`gbp_rwg`/RwG/母数欠落)** の**証拠格上げ（答え合わせ）**であり、実装照合表（P0-P3済）・P0〜P28 のどれとも新種として重複させない。**追記前に本ファイルの第23回(ai_answer・622-634行付近)・第4弾(RwG/gbp_rwg・761-777行付近)を再読し、`Ask Maps`/`AI Mode`/`Reserve with Google`/`gbp_rwg`/`agentic` を grep して既マップを確認済**＝今回は「新しい観点」でなく**「予測(Google I/O 2026=夏に全米展開)が実装で裏打ちされた段階前進＝自市場(日本)への着地＋施術系+AI自動電話の実出荷」の答え合わせ**を記録する（目付 learnings 第138「飽和テーマは新種でなく証拠格上げに畳む」）。**コードは触っていない。** 採否・実装・QA・優先度・外部API突合は Daiya／メイン／見廻り領分。格付けは**全て B（Google一次 blog.google/support.google.com/developers.google.com は本セッションのネットワーク許可外で ENOTFOUND・403 connect_rejected を実証＝WebSearch スニペット trace・数字/日付はスニペット準拠で目付は作らない）**。
+
+### 【第23/第4弾 証拠格上げ・第138回巡回（2026-12-28）／AI予約代行が主戦場=日本に着地＋施術系+AI自動電話の米国出荷(既定オプトイン)＝外部アンカー台帳に載せる確定日付と pending トリガーの供給＋gbp_rwg「真っ暗天井」の電話facet】新種P番号なし
+
+- **答え合わせ（段階前進・B・スニペット trace）**：第23回は `ai_answer`、第4弾は RwG/`gbp_rwg` を **Google I/O 2026（2026-05-19）の「夏に全米展開」という予測ベース**で還流していた。本日その**実装・日本着地**を確認＝予測が裏打ちされた。
+  - **(a) AIモード・レストラン予約＝日本解禁 2026-11-06**（ぐるなび・一休・ebica 連携）。フロー＝AIが複数予約サイトの空席を横断確認→候補提示→**客が予約ページへ遷移して自分で確定**（＝第4弾 `gbp_rwg` の「Google内完結」の手前段＝“AIが候補を絞り、確定だけ外部ページ”のハンドオフ型。真っ暗天井の一歩手前＝来訪はするが entry_query/referrer は Google系AI面 or 空＝入口ブラインド拡大）。
+  - **(b) Ask Maps（マップに相談）＝日本提供 2026-08-06**（基本機能・食品注文/ホテルはパートナー側完結）。
+  - **(c) Ask Maps 施術/サービス予約＋AI自動電話＝米国先行 2026-11-16・日本未達**（美容/ペットケア/自動車/住宅修理＝ピラティスの隣）。**本人に代わってAIが店へ電話**し空き枠を確認。**店は既定オプトイン**（Business Profile を持つだけで対象）・**Business Profile から随時オプトアウト可**・**選定ロジックは非公開**。
+- **現物確認（目付が grep・過剰批判しない）**：第4弾で特定済の `POST /api/attn/booking`（app.mjs 429-435行＝`{friend_id}` のみ・surface/reach_path 無し）・reach_path enum（`lp/richmenu/miniapp_tab/ai_answer/ig_dm/gbp_rwg/unknown`）は不変。本日の新事実は**その enum にも注記にも無い“電話facet”**＝**(c)のAI自動電話による予約は、Google の AI がかけた電話として店に着信→店が受電→予約成立**ゆえ、デジタル痕跡が**一切残らない**（referrer すら無い＝`gbp_rwg` の「LPレコードが存在しない真っ暗天井」より更に暗い＝**通常の電話予約と区別不能**）。しかも**既定オプトイン**ゆえ店主の意思と無関係に黙って始まる。
+- **追加観点（新種P番号なし・第4弾の未埋め象限に1点・採否はDaiya/メイン）**：
+  - **① 外部アンカー台帳に“確定日付”を供給する（第4弾②「正直な注記」の発火トリガー化）**：第4弾で入れた「予約実数とLP来訪起点予約数の乖離を“異常”でなく“AI経由（測れない天井）”と注記」の運用ラベルに、**実際の外部アンカー日付**を載せられるようになった＝(a)AIモード・レストラン予約 日本=2026-11-06／(b)Ask Maps 日本=2026-08-06。causal.mjs の before/after 境界にこれらを外部アンカーとして重ね、近傍施策（LP改修・季節要因）への誤帰属を切り分ける余地を記録。**日付はスニペット準拠・本番の実影響日はメイン領分・数字は作らない。**
+  - **② pending トリガー（W-138a）を台帳に先回り登録する**：**Ask Maps 施術/AI自動電話の“日本到達日”**は未達（米国先行）＝**到達が確認できたら台帳に「AI電話 日本到達日」を登録**する欄を先に用意（第35 GPC/W-136a と同じ“条件節を書いて発火を待つ”型）。既定オプトインゆえ**店主は開始日を知らない**＝印が無いと予約増を「集客成功/失敗」と誤読する。
+  - **③ gbp_rwg「真っ暗天井」に電話facet を1点追記**：reach_path の `gbp_rwg`（Google内完結・LPレコード無し）の説明に、**「AIのかけた電話経由の予約＝通常の電話予約と区別不能・referrer すら無い・既定ONで黙って始まる」を“最も暗い天井”の実例**として注記（新しい enum 値は足さない＝`gbp_rwg` or `unknown` で正直にラベリングのまま・件数率は後方互換）。
+- **非重複（実装照合の要）**：**新種P番号なし**。第23回(`ai_answer`＝AI回答面からLP着地)・第27回(`ig_dm`)・第4弾(`gbp_rwg`＝RwG/Google内完結)の**証拠格上げ**＝「予測→日本着地（日付確定）＋施術系+AI自動電話の米国出荷（既定オプトイン）＋電話facet」の3点のみ。45〜138 新種なし継続。**コードは触っていない。**
+- **根拠URL（B・一次全未達＝ENOTFOUND/403 実証・WebSearch スニペット trace）**：
+  - Ask Maps 日本＝blog.google/intl/ja-jp/products/connect-communicate/japanese-ask-maps（一次・ENOTFOUND 未達）／9to5google 2026-08-06 https://9to5google.com/2026/08/06/google-ask-maps-global/
+  - AIモード・レストラン予約 日本解禁 2026-11-06＝jetstream https://jetstream.blog/2026/11/06/google-search-ai-mode-restaurant-booking-japan-rollout/ ／ smartwatchlife（ぐるなび・一休・ebica）https://www.smartwatchlife.jp/88905/
+  - Ask Maps 施術/AI自動電話 米国 2026-11-16・既定オプトイン＝ghacks 2026-11-17 https://www.ghacks.net/2026/11/17/google-maps-ask-maps-can-now-call-businesses-and-book-appointments-for-you/ ／ Search Engine Journal https://www.searchenginejournal.com/google-ask-maps-appointments-business-calls/597678/ ／ support.google.com/business/answer/7690269（automated calls/opt-out・403 未達）
+  - RwG/Actions Center local-services＋conversion tracking＝developers.google.com/actions-center/verticals/local-services（403 未達・第4弾で既出）
+  - 現物＝app.mjs 429-435行（booking＝面/到達路ブラインド）・283-288行（entry_query/entry_pos）／measurement-hardening-notes 第23回(ai_answer)・第4弾(gbp_rwg)／origins.md #138（なぜ AI電話は店を既定オプトインで始めるか＝consent-by-presence）。
+- **優先度**：**中**（第4弾の優先度を据え置きつつ“自市場=日本に着地した”ぶん監視価値が上がる）。器は第4弾で入れた外部アンカー台帳＋正直な注記の素直な拡張＝実装は軽い。**新種P番号なし＝第23/第4弾への証拠格上げ（確定日付＋pending トリガー W-138a＋電話facet）1本（45〜138継続）。コードは触っていない。採否・優先度・実装・QA・外部API突合は Daiya／メイン／見廻り領分。**
