@@ -90,6 +90,15 @@ QA: `node test.mjs 50` → **pass=33,800 / fail=0**・セクションF（群36�
   - **検証方法**：本番のLoku実データで「特定ブラウザ/UAの客だけ来訪が薄い」偏りが出たら**パス/形状のフィルタ化を疑う**切り分け（メイン領分）。日本全体21%（GWI/WARC・B→traced＝2026再確認）はモバイル限定の精密値が取れずとも**①②③で結論（影響小）が率の高低に依存しない**ため、精密化の優先度は下げてよい＝広告ブロッカーwatchlistは実質クローズ・パスのフィルタ化を常時監視へ移行。
   - **優先度**：低（現状ノーアクションでよい＝“既に本丸を満たしている”を確定できたのが今回の収穫）。ただし(a)(b)(c)は**新種を起こさず“維持すべき現行の良い設計”として記録**＝将来の本番実装で崩さないためのガード観点。
 
+- **【2027-01-01 追記＝第142回巡回・新種P番号は起こさない・この参考節(b)(c)への“証拠格上げ”追加観点／コード無変更・採否と実装はDaiya／メイン領分】“第一者パス遮断”への対策が大手OSS計測で実装出荷された＝(b)(c)の監視が「将来リスク」から「現在進行形」へ**：
+  - **現象（clean-A raw 直読）**：posthog-js が `obscurePath` を `v1.469.0`（inline 日付 2026-12-31・PR #6412）で出荷。CHANGELOG 逐語＝「Add `obscurePath` for reverse proxies that decode randomized request paths.」＝**計測データの送信先パスを毎回ちがう綴りにランダム化し、受け口の逆プロキシがそれを元のパスへ復号して受け取る**機構（PostHog Docs の `rewriteRequestPath`＝逆プロキシのパス書き換えの親戚）。背景（B→traced）＝広告ブロッカーが**自前ドメイン上のエンドポイントの“URLパターン”まで弾き始めた**報（複数ベンダー・2026）＝「自ドメインに寄せれば網外」だった逃げ場がパス層で追われ始めた。
+  - **既存(b)(c)との関係＝重複でなく証拠格上げ**：線89(b)「collect のパス名を“いかにもトラッカー”な形に寄せない」・(c)「自店の collect パスがフィルタリストに載っていないか常時監視」は 2026-08-10（第24回）に**“将来リスクとして”新種を起こさず門番**した象限。本日は、その将来リスクに対し**大手 OSS 計測が“パス中立化/ランダム化＋逆プロキシ復号”という対策を実装出荷した**＝(b)(c)が守ろうとしていた脅威が、ベンダーが対策を出荷するほど現実化した段＝**既存(b)(c)の証拠格上げ（未埋めだった“実在する対策の型”の在庫を1つ積んだ）**。
+  - **現物との突き合わせ**：Loku は同一オリジン＋インライン配信でドメイン網外（P24 現物 464 行 `FLUSH_ENDPOINT='/api/attn/collect'`）＝依然ドメイン照合に非該当。ただし `attn/collect` という**固定で・意味の読める綴り**の一点は、戦線がパス層へ降りた分だけ(b)(c)監視の優先度を一段上げる注記。**主戦場 LINE 内 WKWebView はコンテンツブロッカー無効ゆえ影響小の結論は不変**（純 Safari 直踏みの外部トラフィック向けの備え）。
+  - **根拠URL（A／B→traced）**：posthog-js `packages/browser/CHANGELOG.md`（`v1.469.0`・#6412・2026-12-31・clean-A raw 直読） https://raw.githubusercontent.com/PostHog/posthog-js/main/packages/browser/CHANGELOG.md ／ PostHog Docs「Deploy a reverse proxy」`rewriteRequestPath`（A→traced） https://posthog.com/docs/advanced/proxy ／ 背景（第一者パス遮断が始まった・B→traced）：Plausible「Do ad blockers block Plausible?」 https://plausible.io/blog/do-ad-blockers-block-plausible-analytics ／ getsleek「AdBlocker Impact on Web Analytics: Real Numbers from 2026」 https://getsleek.io/blog/adblocker-impact-on-analytics
+  - **対策案（新種を起こさない・(b)(c)の延長）**：将来 collect パスのフィルタ化が主戦場に降りた場合に限り、**パス名の中立化 or obscurePath 方式（ランダム化パス＋逆プロキシ復号）**を“実在する対策の型”として Daiya に提示できる状態を維持。今は実装不要＝監視対象に置くのみ。
+  - **検証方法**：本番 Loku 実データで「広告ブロッカー率の高いブラウザ/UA の客だけ来訪・collect が薄い」偏りが出たらパス/形状のフィルタ化を疑う切り分け（メイン領分・数字は目付が作らない）。
+  - **優先度**：低（現状ノーアクション不変）。本追記は(b)(c)の証拠格上げと“対策の型”在庫化が目的。
+
 ---
 
 ## 追加の種（2026-07-14・目付第3回巡回からの還流）
